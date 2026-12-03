@@ -1,0 +1,141 @@
+{
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "Two-board Minesweeper race against Jev with deterministic replays, verified leaderboards and replay analytics.",
+   "icon_sha256": "2ef6d9be9b5f3a5be89e56823e76f0e348895ec89aa01cd94d870467973f3683",
+   "language": "JavaScript",
+   "license": "MIT",
+   "override_sha256": null,
+   "owner": "jevplay-games",
+   "repo": "jev-minesweeper",
+   "topics": [
+    "browser-game",
+    "cloudflare-workers",
+    "javascript",
+    "jev",
+    "minesweeper",
+    "typesafe"
+   ],
+   "type": "game",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/banner.png",
+   "generation:docs/images/card.svg",
+   "staged:docs/images/banner.png",
+   "staged:docs/images/card.svg"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "08c617880b8e0cccdb237873c0d80f0ad498c93bd4652727e986904ca1aa7f7b"
+   },
+   "assets/banner.png": {
+    "sha256": "ce1903cdbaafda06ae6c2970839ae8a2659c44f2e7960d6f243b382ba10f5cb8"
+   },
+   "docs/images/banner.png": {
+    "sha256": "33aa1da6f36915dd99c4ca82ed0fa1b7dbf55c14eeb7dfe248c2a103a6d88d6a"
+   },
+   "docs/images/card.svg": {
+    "sha256": "3de7d0aac302299799dac01876e1b105c3050e27726670fdccdb892566d10f22"
+   },
+   "reports/browser/desktop-running.png": {
+    "sha256": "0c225cf11f7a519b5a0dcc948e7c4f617089d7ec9de8568795e731050411f7fa"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 42854,
+   "chips": [
+    {
+     "box": [
+      520,
+      257.9,
+      99.5,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      631.5,
+      257.9,
+      80.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Tests"
+    },
+    {
+     "box": [
+      723.6,
+      257.9,
+      147.3,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "CI workflows"
+    }
+   ],
+   "fingerprint": "047628c9b1e96ffafdb028f79364386a92679be193d30ed89fbb527456cfa7ab",
+   "icon_source": "family-wordmark",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1380948395,
+   "scale": 1,
+   "sha256": "33aa1da6f36915dd99c4ca82ed0fa1b7dbf55c14eeb7dfe248c2a103a6d88d6a",
+   "staged_description": {
+    "live_description_sha256": "f59af7a4273b8e23c20958753dd6943c717cb0b16e140e214522a22d2f3c9088",
+    "sha256": "bc690fe21c8e18a2ba4b1fe2cd2954576b9e7607295367f96f8fc354d5380681",
+    "text": "SafeSweep: play a browser deduction game against Jev at jevplay.games."
+   }
+  },
+  "card.svg": {
+   "bytes": 15089,
+   "fingerprint": "4ba5afdc7bae63d2eebdf362db8ac5f7b1056795782d7dcd49f8fae5a18407dc",
+   "repository_id": 1380948395,
+   "sha256": "3de7d0aac302299799dac01876e1b105c3050e27726670fdccdb892566d10f22",
+   "staged_description": {
+    "live_description_sha256": "f59af7a4273b8e23c20958753dd6943c717cb0b16e140e214522a22d2f3c9088",
+    "sha256": "bc690fe21c8e18a2ba4b1fe2cd2954576b9e7607295367f96f8fc354d5380681",
+    "text": "SafeSweep: play a browser deduction game against Jev at jevplay.games."
+   }
+  }
+ },
+ "provenance": {
+  "fingerprint": "e0d6dbcf96379ad884327f814ddcc0c154c2752b67f9f2950a15e4e44a266ffc",
+  "first_run_at": "2026-12-03T01:59:42Z",
+  "last_changed_at": "2026-12-03T02:01:21Z",
+  "last_run_at": "2026-12-03T02:01:21Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "reports/browser/desktop-running.png"
+  ],
+  "target": {
+   "id": "jevplay-games/jev-minesweeper",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
