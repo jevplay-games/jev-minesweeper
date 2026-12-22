@@ -59,15 +59,17 @@ function drawOverview(box,o){
       :[el('p','empty-state jv-empty','No move records are left for this selection.')])].filter(Boolean));
 }
 const state={filters:{scope:'me',period:'all',preset:'all',difficulty:'all',opponent:'all',mode:'all',outcome:'all'},player:null,tab:'overview',match:null,cursor:{},log:{source:'all',issue:'all'},sort:'newest',turn:null,onPlayer:()=>{}};
-export function createReports({request,download,renderBoard,openMatch,switchTab,identity,ready}){
+export function createReports({request,download,renderBoard,openMatch,switchTab,identity,ready,onRefused}){
   let run=0;
   const params=(extra={})=>{const p={...state.filters,...extra};if(state.player&&p.scope!=='me')p.player=state.player;return new URLSearchParams(Object.entries(p).filter(([,v])=>v&&v!=='all'));};
   const LOADERS={overview:['overviewContent',()=>`/api/reports/overview?${params()}`,drawOverview],players:['playersContent',()=>`/api/reports/players?${params({cursor:state.cursor.players})}`,drawPlayers],history:['historyTable',()=>`/api/reports/matches?${params({sort:state.sort,cursor:state.cursor.history})}`,drawMatches],log:['logTable',()=>`/api/reports/log?${params({scope:'me',match:state.match,...state.log,cursor:state.cursor.log})}`,drawLog]};
+  /** Empties every panel that shows the chosen scope, open or not, and drops answers still on their way. Rows of one server never wait behind another view. */
+  function clear(){run++;for(const id of['overviewContent','playersContent','historyTable']){$(id).replaceChildren();$(id).setAttribute('aria-busy','false');}}
   /** Draws one tab from the server. A slower, older answer never overwrites a newer one. */
   async function load(tab=state.tab){
-    const loader=LOADERS[tab];if(!loader)return;const box=$(loader[0]),mine=++run;box.setAttribute('aria-busy','true');if(!box.childNodes.length)box.replaceChildren(el('p','muted','Loading…'));
+    const loader=LOADERS[tab];if(!loader)return;const box=$(loader[0]);if(state.filters.scope!=='me'&&tab!=='log')clear();const mine=++run;box.setAttribute('aria-busy','true');if(!box.childNodes.length)box.replaceChildren(el('p','muted','Loading…'));
     try{await ready();const data=await request(loader[1]());if(mine===run)loader[2](box,data);}
-    catch(e){if(mine===run)box.replaceChildren(el('p','empty-state jv-empty',problem(e)),button('Try again','button small',()=>load(tab)));}
+    catch(e){if(mine===run){if([401,403].includes(e.status)){clear();onRefused();}box.replaceChildren(el('p','empty-state jv-empty',problem(e)),button('Try again','button small',()=>load(tab)));}}
     finally{box.setAttribute('aria-busy','false');}
   }
   function problem(e){
@@ -81,7 +83,7 @@ export function createReports({request,download,renderBoard,openMatch,switchTab,
       table(['Player','Counted','W / L / D','Win rate','Cleared','Best clear','Average clear','Days played','Last played',''],d.players.map(p=>[p.you?`${p.name} (you)`:p.name,...recordRow(p),num(p.daysPlayed),day(p.lastAt),d.scope==='me'?'':(()=>{const b=button('View record','jv-link-btn',()=>choosePlayer(p.ref));b.setAttribute('aria-label',`View the record of ${p.name}`);return b;})()]),'No verified ranked results fit these filters yet.'),
       el('p','muted',`${num(d.total)} named. ${num(d.unnamed.matches)} other finished matches (${num(d.unnamed.guestMatches)} by guests) count in the overview without a name.`),pager('players',d));
   }
-  function choosePlayer(ref){state.player=ref;state.cursor={};switchTab('overview');}
+  function choosePlayer(ref){state.player=ref;state.cursor={};clear();switchTab('overview');}
   state.onPlayer=choosePlayer;
   function drawMatches(box,d){
     const mine=d.scope==='me';
@@ -145,10 +147,10 @@ export function createReports({request,download,renderBoard,openMatch,switchTab,
   const field=(label,control)=>{const l=el('label',null,label);l.setAttribute('for',control.id);return el('div','field',l,control);};
   // ----- filters
   function syncScope(){for(const b of $('reportScope').querySelectorAll('[data-scope]'))b.setAttribute('aria-pressed',String(b.dataset.scope===state.filters.scope));$('scopeNote').textContent={me:identity(),world:'Every finished match on this server, counted without names.',server:'Matches started from your verified Discord server.',channel:'Matches started from your verified Discord channel.'}[state.filters.scope];}
-  for(const b of $('reportScope').querySelectorAll('[data-scope]'))b.addEventListener('click',()=>{state.filters.scope=b.dataset.scope;state.player=null;state.cursor={};syncScope();if(state.tab==='log'||state.tab==='report'||state.tab==='leaderboards')switchTab('overview');else load();});
-  for(const key of['period','preset','difficulty','opponent','mode','outcome'])$(`filter-${key}`).addEventListener('change',e=>{state.filters[key]=e.target.value;state.cursor={};load();});
+  for(const b of $('reportScope').querySelectorAll('[data-scope]'))b.addEventListener('click',()=>{state.filters.scope=b.dataset.scope;state.player=null;state.cursor={};clear();syncScope();if(state.tab==='log'||state.tab==='report'||state.tab==='leaderboards')switchTab('overview');else load();});
+  for(const key of['period','preset','difficulty','opponent','mode','outcome'])$(`filter-${key}`).addEventListener('change',e=>{state.filters[key]=e.target.value;state.cursor={};clear();load();});
   $('historySort').addEventListener('change',e=>{state.sort=e.target.value;state.cursor.history=null;load();});
   $('logSource').addEventListener('change',e=>{state.log.source=e.target.value;state.cursor.log=null;load();});$('logIssue').addEventListener('change',e=>{state.log.issue=e.target.value;state.cursor.log=null;load();});
   $('refreshReports').addEventListener('click',()=>load());
-  return {sync:syncScope,show(tab){state.tab=tab;syncScope();return load(tab);},showLog,get tab(){return state.tab;}};
+  return {sync:syncScope,clear,show(tab){state.tab=tab;syncScope();return load(tab);},showLog,get tab(){return state.tab;}};
 }

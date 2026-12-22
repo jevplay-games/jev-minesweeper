@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/SECURITY.md",
-      "bytes": 7041,
-      "sha256": "44adcdd05d40ec15cbdbc465a7cd6594bee0199c824e6906845978d63d4ecc78"
+      "bytes": 7227,
+      "sha256": "e07004c24db5c9e56ed22526549ded59551e857787b473647ce56d9fe7048bfe"
     },
     {
       "path": "docs/SOURCES.md",
@@ -351,8 +351,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 41777,
-      "sha256": "5bd442d47ff9b443995e7be3d6acb878e86fda83d191c7f44972bbc048e7f49a"
+      "bytes": 42301,
+      "sha256": "83bec5927a1b693413ce940543102e3f6d8da39e785ea7b2e7150b8ac14f8a6a"
     },
     {
       "path": "public/index.html",
@@ -376,8 +376,8 @@
     },
     {
       "path": "public/reports.js",
-      "bytes": 28297,
-      "sha256": "233803e7bec52e8e5628c2e10cbbe76ff0c2ebdd09f75a3fca15e1e382ad2368"
+      "bytes": 28770,
+      "sha256": "2f01b7c6f4701d9c59da72bfada583cbaa8d599e03ca2783d8be4b0ddfbdbbcb"
     },
     {
       "path": "public/shared/analytics.js",
@@ -566,8 +566,8 @@
     },
     {
       "path": "reports/tests.tap",
-      "bytes": 46699,
-      "sha256": "f022cb7b173a0d96710292e7325f8cfe934065e6d73287035a9f9e2fd0987d79"
+      "bytes": 47051,
+      "sha256": "a7c8e2cc57fba0e15f397484c5d392c3e84d8e1b1d14fd1d20668a06ca5dbbf3"
     },
     {
       "path": "scripts/backup.js",
@@ -726,8 +726,8 @@
     },
     {
       "path": "tests/reports-page.test.js",
-      "bytes": 8321,
-      "sha256": "0858666ffbc22bb14fe7793bccbcf30cc581f314290b0d51958961ec325e3377"
+      "bytes": 11816,
+      "sha256": "a146ae65d2c766537ddfd72b8d517d2a51e310c54734015e5f7d36e90e660483"
     },
     {
       "path": "tests/scheduler.test.js",
@@ -769,8 +769,8 @@
     "font files"
   ],
   "validation": {
-    "nodeTests": 228,
-    "passed": 228,
+    "nodeTests": 229,
+    "passed": 229,
     "failed": 0,
     "browserWorkflows": 5,
     "browserMode": "not re-run for the Cloudflare Workers port (see docs/TESTING.md)",
