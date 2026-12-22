@@ -106,7 +106,8 @@ def run():
         observations.append({'workflow':'desktop game, protected opening, local opponent, flag/unflag, keyboard roving focus','pass':True})
         page.locator('#resign').click()
         page.wait_for_function("!document.getElementById('reportContent').hidden",timeout=30000)
-        page.locator('#tab-report').click()
+        page.locator('#openReport').click()
+        assert page.locator('#main').is_hidden() and page.locator('#reports').is_visible()
         assert 'LOSS' in page.locator('#reportStatus').inner_text()
         assert page.locator('#comparison tr').count()>20
         page.evaluate('window.scrollTo(0, 0)');page.screenshot(path=str(out/'desktop-analytics.png'),full_page=True,animations='disabled')
@@ -118,9 +119,21 @@ def run():
         page.locator('#closeReplay').click()
         observations.append({'workflow':'sealed report, player comparison, JSON export and replay viewer','pass':True})
         page.locator('#tab-history').click();page.wait_for_function("document.querySelectorAll('#historyTable tbody tr').length>=1",timeout=10000)
+        page.locator('#tab-overview').click();page.wait_for_selector('#overviewContent .trend',timeout=10000)
+        page.evaluate('window.scrollTo(0, 0)');page.screenshot(path=str(out/'desktop-reports.png'),full_page=True,animations='disabled')
+        page.locator('#tab-history').click();page.locator('#historyTable button',has_text='Jev log').first.click()
+        page.locator('#logTable button',has_text='Inspect').first.click();page.wait_for_selector('#turnTitle',timeout=10000)
+        # The detail holds two boards, before and after the move; each is a full 9 by 9 grid, and only the first also marks Jev's choice.
+        for label in ['Opponent board before this move','Opponent board after this move']:
+            board=page.locator(f'#logDetail .log-board[aria-label="{label}"]');assert board.count()==1,label
+            assert board.locator('.cell').count()==81,label;assert board.locator('.cell.is-played').count()==1,label
         page.locator('#tab-leaderboards').click();page.wait_for_timeout(300)
-        observations.append({'workflow':'history and public leaderboard empty state','pass':True})
-        page.set_viewport_size({'width':390,'height':844});page.locator('#tab-live').click()
+        observations.append({'workflow':'separate Reports view: overview, matches, Jev log detail and public leaderboard empty state','pass':True})
+        page.set_viewport_size({'width':390,'height':844})
+        for tab in ['overview','players','history','log','report','leaderboards']:
+            page.locator(f'#tab-{tab}').click();page.wait_for_timeout(300)
+            size=page.evaluate('({scroll:document.documentElement.scrollWidth, viewport:innerWidth})');assert size['scroll']<=size['viewport']+1,(tab,size)
+        page.locator('#viewPlay').click();assert page.locator('#main').is_visible();page.locator('#tab-live').click()
         page.evaluate('window.scrollTo(0, 0)');page.screenshot(path=str(out/'mobile.png'),full_page=True,animations='disabled')
         width=page.evaluate('({scroll:document.documentElement.scrollWidth, viewport:innerWidth})')
         assert width['scroll']<=width['viewport']+1,width
@@ -129,7 +142,7 @@ def run():
         page.locator('#humanBoard [data-cell="40"]').click();page.wait_for_timeout(1400)
         assert 'Offline' in page.locator('#opponentBadge').inner_text()
         page.locator('#resign').click();page.wait_for_timeout(1200)
-        assert 'local-only' in page.locator('#reportStatus').inner_text()
+        assert 'local-only' in page.locator('#reportStatus').text_content()
         observations.append({'workflow':'explicit offline practice and local-only post-game analytics','pass':True})
         assert not errors,errors
         context.close();browser.close()
