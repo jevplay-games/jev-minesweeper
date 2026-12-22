@@ -191,8 +191,8 @@
     },
     {
       "path": "docs/ACTIVITY.md",
-      "bytes": 3503,
-      "sha256": "5cc49eb702b8a411fe0829d4b64ea895789931a4edb62863611d280c85b54e3c"
+      "bytes": 3720,
+      "sha256": "6f6f00e28da39278107e3ed5abf17d27c3eb13c731b008f598a67096b81b44ed"
     },
     {
       "path": "docs/ANALYTICS.md",
@@ -206,8 +206,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 19437,
-      "sha256": "9d1b83b6cf54ba4c6075518fa84de6b5c7f81ef314cecdaa9835c43c6ebc9383"
+      "bytes": 19734,
+      "sha256": "1760839ab58e77d3f19d0955bf5ce80830dd9ac73a4827d8dd8e994b9919024f"
     },
     {
       "path": "docs/DEPLOYMENT.md",
@@ -226,8 +226,8 @@
     },
     {
       "path": "docs/TESTING.md",
-      "bytes": 7745,
-      "sha256": "fdb52d65991c895e6a0e42b2bcc18dd7b20bdb4250dde6d8eed71b20a43ba037"
+      "bytes": 7883,
+      "sha256": "c5131661e152981a49045ee091f06ba830d52214b0da1411507879a38c435513"
     },
     {
       "path": "docs/analytics-field-catalog.json",
@@ -261,8 +261,8 @@
     },
     {
       "path": "public/activity.js",
-      "bytes": 819,
-      "sha256": "e017dca60910fddedce1bc2b70797e200c3b5c4479c1068652e260f811cb9d40"
+      "bytes": 1347,
+      "sha256": "14a4c9c310472c3d1d4cb8d727251417866460ba1d2e7c8ef850bef156342c3e"
     },
     {
       "path": "public/api.js",
@@ -351,8 +351,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 37285,
-      "sha256": "9f08ed03fd8ec15b7a284a4a9bc1b958dafbd646f27a326e3f8679f417f30d95"
+      "bytes": 40218,
+      "sha256": "9be83d11faab83ee186896b4bdd828845da8a307fff9c853f4e4fbdaa32300da"
     },
     {
       "path": "public/index.html",
@@ -551,8 +551,8 @@
     },
     {
       "path": "reports/tests.tap",
-      "bytes": 36870,
-      "sha256": "60a11a735559847039952b59c16c3030d485eefb56720ce17a78aa2e081ab015"
+      "bytes": 41462,
+      "sha256": "75104059bcac3a95ce5e73df3a743563947d0f8f94e6750d0355664803df2f17"
     },
     {
       "path": "scripts/backup.js",
@@ -685,6 +685,11 @@
       "sha256": "ae99632273366423ac52f88c85cdc2ca59ef2dce9e4363d53f6bda24c3105fd4"
     },
     {
+      "path": "tests/page.js",
+      "bytes": 10456,
+      "sha256": "a982a04c44743134676295478396ff60fa5e7b37627e4bba6b640a091c51716a"
+    },
+    {
       "path": "tests/rename.test.js",
       "bytes": 8712,
       "sha256": "e0dfaced4ea991b64acd2894a1d7bebd7ca860dd8101fc10908175a9e2dbcfb7"
@@ -710,6 +715,11 @@
       "sha256": "b88a57a8c4c245b1611d5acbe42adbc06dd6e3e9f673ee8754fbcc3ba2afb184"
     },
     {
+      "path": "tests/startup.test.js",
+      "bytes": 9149,
+      "sha256": "21629843061cf30bb2a8b1cd2a92000cfe6204ea0ca3114fe916538806aa916e"
+    },
+    {
       "path": "tests/workers-compat.test.js",
       "bytes": 4711,
       "sha256": "60b46831f49341b706a3dd6ab7e5a8d502ecea212e214baf027008a1519c0399"
@@ -729,8 +739,8 @@
     "font files"
   ],
   "validation": {
-    "nodeTests": 197,
-    "passed": 197,
+    "nodeTests": 207,
+    "passed": 207,
     "failed": 0,
     "browserWorkflows": 5,
     "browserMode": "not re-run for the Cloudflare Workers port (see docs/TESTING.md)",

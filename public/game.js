@@ -24,7 +24,7 @@ function preferences(){try{return JSON.parse(localStorage.getItem('jev-ms-prefer
 function savePreferences(){try{localStorage.setItem('jev-ms-preferences',JSON.stringify({preset:$('preset').value,difficulty:$('difficulty').value,analysis:$('analysisToggle').checked,cellSize:$('cellSize').value}));}catch{}}
 const prefs=preferences();if(Object.hasOwn(PRESETS,prefs.preset))$('preset').value=prefs.preset;if(['easy','normal','hard','jev'].includes(prefs.difficulty))$('difficulty').value=prefs.difficulty;if(typeof prefs.analysis==='boolean')$('analysisToggle').checked=prefs.analysis;
 if(prefs.cellSize==='large')$('cellSize').value='large';
-let launch=null;try{const fragment=new URLSearchParams(location.hash.slice(1));launch=fragment.get('launch')||sessionStorage.getItem('jev-ms-launch');if(fragment.has('launch')){sessionStorage.setItem('jev-ms-launch',launch);history.replaceState(null,'',location.pathname);}}catch{}
+let launch=null,launchRejected=false;try{const fragment=new URLSearchParams(location.hash.slice(1));launch=fragment.get('launch')||sessionStorage.getItem('jev-ms-launch');if(fragment.has('launch')){sessionStorage.setItem('jev-ms-launch',launch);history.replaceState(null,'',location.pathname);}}catch{}
 function emptyBoard(){const c=PRESETS[$('preset').value];return {...c,cells:Array(c.width*c.height).fill(-1),status:'ready',revision:0,revealedSafe:0,flagsPlaced:0,terminalAtMs:null};}
 function renderBoard(element,board,interactive=false){
   element.classList.toggle('large',$('cellSize').value==='large');
@@ -81,7 +81,8 @@ function render(){
   $('contextLabel').hidden=!(launch||me?.context);if(launch)$('context').value='current';
   $('decisionPanel').hidden=!$('analysisToggle').checked;
   renderDecision(snapshot?.decision);drawLive();
-  if(phase==='complete'){
+  if(unopened())notify('This match ended before its first move. Click any square to open a fresh one.');
+  else if(phase==='complete'){
     const label={win:'You win',loss:'Opponent wins',draw:'Draw',void:'Match voided'}[snapshot.outcome];
     notify(`${label} · ${codeText(snapshot.outcomeReason)}. ${e.eligible?'Verified ranked result.':`Unofficial: ${e.reasons.map(codeText).join(', ')}.`} Post-game analytics are available below.`,PLAQUE[snapshot.outcome]||'');
   }else if(phase==='running'){
@@ -125,11 +126,29 @@ function showError(e){notify(e.message||String(e),'error');}
 async function refreshMe(){me=await request('/api/me');setCsrf(me.csrfToken);text('identity',me.user?.displayName||'Guest player');$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;$('login').disabled=!me.features.discord;$('login').title=me.features.discord?'Sign in using Discord':'Discord credentials are not configured on this server';$('contextLabel').hidden=!(me.context||launch);return me;}
 async function createServerMatch(){
   offline?.close();offline=null;unsubscribe?.();unsubscribe=null;if(!me)await refreshMe();
-  const body={requestId:crypto.randomUUID(),boardPreset:$('preset').value,aiDifficulty:$('difficulty').value,mode:$('mode').value,context:$('context').value||'world'};
-  if(launch)body.launchTicket=launch;
-  const next=await request('/api/matches',{method:'POST',body,retry:true});
-  if(launch){launch=null;try{sessionStorage.removeItem('jev-ms-launch');}catch{}await refreshMe();}
+  // A launch ticket belongs to a Discord account. A guest keeps it for after sign-in and plays an ordinary match in the meantime.
+  const ticket=me.user?launch:null;
+  const body={requestId:crypto.randomUUID(),boardPreset:$('preset').value,aiDifficulty:$('difficulty').value,mode:$('mode').value,context:ticket||me.context?$('context').value||'world':'world'};
+  if(ticket)body.launchTicket=ticket;
+  let next;
+  try{next=await request('/api/matches',{method:'POST',body,retry:true});}
+  catch(e){
+    // An expired, used or foreign ticket stays refused, so it is dropped instead of blocking every match in this tab.
+    if(!ticket||!['launch_ticket_rejected','invalid_launch_ticket'].includes(e.code))throw e;
+    forgetLaunch();launchRejected=true;return createServerMatch();
+  }
+  if(ticket){forgetLaunch();await refreshMe();}
   update(next);unsubscribe=subscribe(next.id,update,connection);connection(true);return next;
+}
+function forgetLaunch(){launch=null;try{sessionStorage.removeItem('jev-ms-launch');}catch{}}
+async function join(id){update(await request(`/api/matches/${id}`));unsubscribe?.();unsubscribe=subscribe(id,update,connection);if(snapshot.phase==='ready')notify('Choose any square on your board to begin.');}
+/* A server match that ended before its opening: it expires after two minutes, so a page left open before the first click holds one. */
+function unopened(){return !offline&&snapshot?.phase==='complete'&&snapshot.outcomeReason==='ready_expired';}
+/* Replace it with an equal match when the player does click. Doing it on the click, not on a timer, keeps an idle page from using up the
+   daily match allowance. The session may have idled out as well, and another tab may already hold a match, so ask who we are first. */
+async function renew(){
+  const {preset,aiDifficulty}=snapshot.config;$('preset').value=preset;$('difficulty').value=aiDifficulty;
+  await refreshMe();if(me.activeMatchId)await join(me.activeMatchId);else await createServerMatch();
 }
 async function newGame(useOffline=false){
   // A new board always opens in Reveal mode: the opening cannot be a flag, and a toggle left on Flag from the last game only earns a notice.
@@ -141,7 +160,10 @@ async function newGame(useOffline=false){
   }
   $('preset').value=selected.preset;$('difficulty').value=selected.difficulty;$('mode').value=selected.mode;
   if(useOffline){unsubscribe?.();unsubscribe=null;offline?.close();const {OfflineGame}=await import('./offline.js');offline=await OfflineGame.create({...PRESETS[$('preset').value],preset:$('preset').value,aiDifficulty:$('difficulty').value,model:MODEL,policyVersion:POLICY_VERSION,jevIntervalMs:1000,adjudicationMs:100,deadlineMs:900000},update);render();connection(false);notify('Offline practice. The local heuristic is not Jev, and these results cannot enter server leaderboards.');}
-  else{await createServerMatch();notify('Choose any square on your board. The same coordinate opens on both independent layouts.');}
+  else{
+    launchRejected=false;await createServerMatch();
+    notify(`Choose any square on your board. The same coordinate opens on both independent layouts.${launch?' To use your Discord channel link, sign in with the account that invoked /jev play.':launchRejected?' Your Discord channel link has expired or was already used; run /jev play for a new one.':''}`);
+  }
 }
 async function submit(action){
   if(!snapshot)await createServerMatch();
@@ -153,10 +175,14 @@ async function submit(action){
 function queueAction(fn){actionQueue=actionQueue.catch(()=>{}).then(fn).catch(showError);}
 function clickCell(cell,kind='default'){
   queueAction(async()=>{
-    if(!snapshot)await createServerMatch();
+    if(!snapshot)await createServerMatch();else if(unopened())await renew();
     if(snapshot.phase==='complete')return;
     const board=snapshot.boards.human;if(board.status==='exploded'||board.status==='cleared')return;
-    if(snapshot.phase==='ready'){if(kind==='flag'||flagMode){notify('Choose the opening with Reveal mode before placing flags.');return;}await submit({type:'start',cell});return;}
+    if(snapshot.phase==='ready'){if(kind==='flag'||flagMode){notify('Choose the opening with Reveal mode before placing flags.');return;}
+      try{await submit({type:'start',cell});}
+      // 401: a guest session that idled out can no longer reach its unopened match. A signed-in player is told to sign in again instead.
+      catch(e){if(!unopened()&&!(e.status===401&&!me.user))throw e;await renew();if(snapshot.phase==='ready')await submit({type:'start',cell});}
+      return;}
     const value=board.cells[cell];
     if(kind==='chord'){if(value>0)await submit({type:'chord',cell});}
     else if(kind==='flag'||flagMode){if(value===-1||value===-2)await submit({type:'setFlag',cell,value:value!==-2});}
@@ -235,20 +261,38 @@ window.addEventListener('resize',()=>{drawLive();if(report&&!$('panel-report').h
 setInterval(()=>{const elapsed=snapshot?.phase==='running'?receivedElapsed+performance.now()-receivedAt:receivedElapsed;text('clock',time(elapsed));},100);
 render();
 let serverUp=false;
-if(new URLSearchParams(location.search).has('frame_id')){try{setBearer((await (await import('./activity.js')).signInWithDiscord(request)).token);}catch(e){notify(`Could not sign in through Discord. ${e.message}`,'error');}}
-try{await refreshMe();serverUp=true;connection(true);if(me.activeMatchId){update(await request(`/api/matches/${me.activeMatchId}`));unsubscribe=subscribe(me.activeMatchId,update,connection);}else if(launch)notify(me.user?'Discord launch detected. Create a match to redeem this channel context.':'Discord launch detected. Sign in with the account that invoked /jev play.');else if(!me.features.jev)notify('Local heuristic mode: no TypeSafe key is configured. Click your opening square to play an unofficial race.');render();}
-catch(e){connection(false);notify('Server connection unavailable. Starting offline practice in this already-loaded page.','error');}
-await autoStart();
+// Clicks go through actionQueue, so a square chosen while the page is still connecting becomes the opening once the match exists. Without
+// this it would start a second guest session and a second match beside the ones being created here.
+actionQueue=boot().catch(showError);
+async function boot(){
+  if(new URLSearchParams(location.search).has('frame_id')){try{setBearer((await (await import('./activity.js')).signInWithDiscord(request)).token);}catch(e){notify(`Could not sign in through Discord. ${e.message}`,'error');}}
+  try{await refreshMe();serverUp=true;connection(true);if(me.activeMatchId)await join(me.activeMatchId);render();}
+  catch(e){connection(false);notify('Server connection unavailable. Starting offline practice in this already-loaded page.','error');}
+  await autoStart();
+}
 /* Auto-start: both boards are live as soon as the page is, with no click.
-   It returns early when a match is already on screen -- refreshMe() has just
+   It returns early when a match is already on screen -- boot() has just
    rejoined any server match via activeMatchId -- so a reload resumes the race
    instead of resigning it and opening a second one, and newGame()'s resign
    confirm can never be triggered by a page load.
-   Ranked needs a signed-in Discord account AND a configured Jev key, the same
-   gate as the <option>; without either this starts practice, and with no server
-   at all it starts the offline heuristic, which labels itself not-Jev. */
+   It always opens practice: a ranked result goes on the player's record, so
+   ranked starts only when the player picks it. When the server is away or
+   refuses a match (full, or a quota is spent) it starts the offline heuristic,
+   which labels itself not-Jev, so there is always a board to play. */
 async function autoStart(){
   if(snapshot&&snapshot.phase!=='complete')return;
-  $('mode').value=serverUp&&me?.user&&me?.features?.jev?'ranked':'practice';
-  try{await newGame(!serverUp);}catch(e){showError(e);}
+  $('mode').value='practice';
+  let refused=null;
+  if(serverUp){
+    try{await newGame();return;}
+    catch(e){
+      refused=e;
+      // Before falling back, look for a match this page did not know about (another tab, a failed rejoin above, or a create whose answer
+      // was lost) and resume it. If that cannot be settled, say so and leave the server's state alone; the next click tries again.
+      try{await refreshMe();if(me.activeMatchId){await join(me.activeMatchId);return;}}
+      catch{if(!(e.status>=400&&e.status<500)||e.code==='active_match_exists'){showError(e);return;}}
+    }
+  }
+  try{await newGame(true);if(refused)notify(`The server could not open a match: ${refused.message.replace(/\.$/,'')}. This is offline practice, so the opponent is the local heuristic, not Jev, and the result is unofficial. New game tries the server again.`);}
+  catch(e){showError(refused??e);}
 }
