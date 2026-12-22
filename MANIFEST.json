@@ -201,8 +201,8 @@
     },
     {
       "path": "docs/API.md",
-      "bytes": 8639,
-      "sha256": "4f8ea9da3b43b0e37c7eb184075a91cabd78f02e77db61fbcc56ecd52d97c262"
+      "bytes": 8820,
+      "sha256": "a96501d7f3458464bb61e72eb2d89302a128e67ec693d6cd88e803fc68db5b30"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/SECURITY.md",
-      "bytes": 6866,
-      "sha256": "a04604c67f73d8ec9652b2ec4746454ca6995d999db9d18f6cd0a3545a888f83"
+      "bytes": 7041,
+      "sha256": "44adcdd05d40ec15cbdbc465a7cd6594bee0199c824e6906845978d63d4ecc78"
     },
     {
       "path": "docs/SOURCES.md",
@@ -566,8 +566,8 @@
     },
     {
       "path": "reports/tests.tap",
-      "bytes": 46794,
-      "sha256": "d5275e28ea3c67b205b0f332680f1939bff8ec260df64b9205df1d73db205402"
+      "bytes": 46699,
+      "sha256": "f022cb7b173a0d96710292e7325f8cfe934065e6d73287035a9f9e2fd0987d79"
     },
     {
       "path": "scripts/backup.js",
@@ -641,18 +641,18 @@
     },
     {
       "path": "server/reporting.js",
-      "bytes": 24554,
-      "sha256": "26e07579ba47fcca766607c41ccd08b81b633695aa8bc2d6fd217bef5116fbf7"
+      "bytes": 25040,
+      "sha256": "b329e7690514c27435678a260ba26da13ddad6184ef89b2f7b74d3d38694b339"
     },
     {
       "path": "server/security.js",
-      "bytes": 8458,
-      "sha256": "9c584f5c9ab03dd9189654be4876ab33682325b66930bcada1d18b929065357f"
+      "bytes": 10660,
+      "sha256": "05e338d9b2987d748d41eb6357eb50eb32ca48790879e4265ac166c5331fb037"
     },
     {
       "path": "server/worker.js",
-      "bytes": 21652,
-      "sha256": "b23e82e078e0b937384b00f90bd064df91a3b62fcc3df2b84b6f4af406fc83d3"
+      "bytes": 21678,
+      "sha256": "b350f8a91af7749c3212f6e783eeb6b4486a3a5edd13ba59e8a1e2d206b4653c"
     },
     {
       "path": "tests/activity.test.js",
@@ -666,8 +666,8 @@
     },
     {
       "path": "tests/browser_smoke.py",
-      "bytes": 11845,
-      "sha256": "65460103f22cf58646c802975d08e235b81ecbb64d9618d8656ab7d1c16052fe"
+      "bytes": 12229,
+      "sha256": "882d5382d1288adbaa3711c23c0ee2fb984eaf64dd95f586a36663b759eef505"
     },
     {
       "path": "tests/decision-journal.test.js",
@@ -721,13 +721,13 @@
     },
     {
       "path": "tests/reporting.test.js",
-      "bytes": 20939,
-      "sha256": "9c96f8c82e94fb8dc9109ab1bfb9c2ea935922e72f4cbcf78ac86a5c12b5cc35"
+      "bytes": 24780,
+      "sha256": "5181353a5f280f95089ce9ec81fd1f271d4b8ed296c80a6dcd2a4a59ed5a0ff7"
     },
     {
       "path": "tests/reports-page.test.js",
-      "bytes": 8165,
-      "sha256": "966f367d075fd1f31c68773b666d4ac2ccbef59e0550bef2dd08a749ca74971d"
+      "bytes": 8321,
+      "sha256": "0858666ffbc22bb14fe7793bccbcf30cc581f314290b0d51958961ec325e3377"
     },
     {
       "path": "tests/scheduler.test.js",
@@ -769,9 +769,9 @@
     "font files"
   ],
   "validation": {
-    "nodeTests": 226,
-    "passed": 225,
-    "failed": 1,
+    "nodeTests": 228,
+    "passed": 228,
+    "failed": 0,
     "browserWorkflows": 5,
     "browserMode": "not re-run for the Cloudflare Workers port (see docs/TESTING.md)",
     "localBenchmarkRuns": 500,

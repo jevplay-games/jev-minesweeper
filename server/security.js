@@ -91,3 +91,29 @@ export function securityHeaders(headers, config) {
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   if (config.production) headers.set('Strict-Transport-Security', 'max-age=31536000');
 }
+/**
+ * An opaque reference to a player for the shared reports. It is their id under authenticated encryption, with the scope it was issued in (world,
+ * one Discord server, or one channel) as associated data. So it shows nothing, differs from scope to scope, and does not open in any other
+ * scope. It is only a filter value: it grants no access, and the caller must already be allowed to read the scope.
+ */
+const REF_WIDTH = 24, fromBase64 = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+async function refKeys(secret) {
+  const derive = async use => new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(`${secret}|player-ref-v1|${use}`)));
+  return {seal: await crypto.subtle.importKey('raw', await derive('seal'), {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']), nonce: await crypto.subtle.importKey('raw', await derive('nonce'), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign'])};
+}
+export const refScope = (scope, context) => scope === 'server' ? `server|${context.guildId}` : scope === 'channel' ? `channel|${context.guildId}|${context.channelId}` : scope;
+export async function playerRefs(secret, boundTo) {
+  const keys = await refKeys(secret), additionalData = encoder.encode(boundTo);
+  return {
+    // The nonce is derived from the scope and the id, so one player keeps one reference within a scope and no nonce is used for two inputs.
+    async seal(id) {
+      const plain = encoder.encode(String(id).padEnd(REF_WIDTH)), iv = new Uint8Array(await crypto.subtle.sign('HMAC', keys.nonce, encoder.encode(`${boundTo}|${id}`))).slice(0, 12);
+      const sealed = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData}, keys.seal, plain)), all = new Uint8Array(12 + sealed.length); all.set(iv); all.set(sealed, 12);
+      return btoa(String.fromCharCode(...all)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+    },
+    async open(ref) {
+      try { const all = fromBase64(ref); return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(0, 12), additionalData}, keys.seal, all.slice(12))).trimEnd(); }
+      catch { return null; }
+    }
+  };
+}

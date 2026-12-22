@@ -14,7 +14,8 @@ test('Play and Reports are separate views, and the running match is untouched by
  page.$('viewReports').click();assert.equal(page.$('main').hidden,true);assert.equal(page.$('reports').hidden,false);assert.equal(page.$('viewReports').getAttribute('aria-current'),'page');assert.equal(page.$('viewPlay').getAttribute('aria-current'),'false');assert.equal(page.$('raceStrip').hidden,false);assert.match(page.text('raceText'),/still running/);
  await page.until(()=>/No finished matches/.test(page.text('overviewContent')),'an honest empty overview');
  page.$('backToGame').click();assert.equal(page.$('main').hidden,false);assert.equal(page.$('reports').hidden,true);assert.equal(shown(),before);assert.equal(page.requests.filter(r=>r.method==='POST').length,posts,'looking at reports sends no command');assert.deepEqual(page.confirms,[]);
- page.cell(0).click();await page.until(()=>page.posts('/actions').length===2,'the next move');
+ const covered=page.$('humanBoard').querySelectorAll('.cell').find(c=>Number(c.dataset.v)===-1);covered.click(); // layouts are random, so no fixed square is sure to be covered
+ await page.until(()=>page.posts('/actions').length===2,'the next move');
 }finally{await page.close();await s.close();}});
 test('a visit that opens on #reports still starts the game behind it, once',async()=>{const s=await site(),page=await s.open({hash:'#reports'});try{
  await page.until(()=>/No finished matches/.test(page.text('overviewContent')),'the overview');assert.equal(page.$('main').hidden,true);assert.equal(page.requests.filter(r=>r.path==='/api/me').length,1);assert.equal(s.sql('SELECT count(*) AS n FROM sessions').n,1);assert.equal(page.posts('/api/matches').length,1);

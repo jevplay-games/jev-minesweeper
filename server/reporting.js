@@ -5,7 +5,8 @@
  *  - `me` is the signed-in player or guest session itself (owner_key). `server` and `channel` need the same verified Discord launch context
  *    as the leaderboards. `world` is open.
  *  - Outside `me`, totals count every finished match without naming anyone. Players are named only from verified ranked results, which is
- *    what the public leaderboards already show. No Discord id, match id or session key of another player is ever returned.
+ *    what the public leaderboards already show. No Discord id, match id or session key of another player is ever returned; a player is picked
+ *    by an opaque reference that works only in the scope it was issued for (security.js playerRefs).
  *  - The per-turn Jev log, its detail and its evidence file are for the match owner only, and only once the match is over.
  *
  * Counting happens in D1 and is bounded, so a request costs the Worker little CPU however long the history is.
@@ -13,7 +14,7 @@
 import {PRESETS} from '../public/shared/engine.js';
 import {ratio, wilson} from '../public/shared/analytics.js';
 import {boardBefore, decisionDetail, jaggedEvidence, turnRow, REASON_MAX, SUBJECTS} from '../public/shared/jevlog.js';
-import {httpError, ownerKey} from './security.js';
+import {httpError, ownerKey, playerRefs, refScope} from './security.js';
 import {authorizeScope} from './discord.js';
 import {loadOwned} from './matches.js';
 const DAY = 86400000, PERIODS = {day: DAY, week: 7 * DAY, month: 30 * DAY, quarter: 90 * DAY, all: null};
@@ -27,7 +28,7 @@ const PAGE = 25, CACHE_MS = 60000, NOT_JEV = `%"jev_not_configured"%`;
 const pick = (query, key, allowed, fallback) => { const v = query.get(key) || fallback; if (!allowed.includes(v)) throw httpError(422, 'invalid_filter', `Unknown value for ${key}.`); return v; };
 export function readFilters(query) {
   const cursor = query.get('cursor') || '0'; if (!/^\d{1,6}$/.test(cursor)) throw httpError(422, 'invalid_cursor');
-  const player = query.get('player') || null; if (player && !/^[a-f0-9-]{36}$/.test(player)) throw httpError(422, 'invalid_player');
+  const player = query.get('player') || null; if (player && !/^[A-Za-z0-9_-]{70}$/.test(player)) throw httpError(422, 'invalid_player');
   return {scope: pick(query, 'scope', ['me', 'world', 'server', 'channel'], 'me'), preset: pick(query, 'preset', ['all', ...Object.keys(PRESETS)], 'all'), difficulty: pick(query, 'difficulty', ['all', 'easy', 'normal', 'hard', 'jev'], 'all'),
     period: pick(query, 'period', Object.keys(PERIODS), 'all'), mode: pick(query, 'mode', ['all', 'ranked', 'practice'], 'all'), outcome: pick(query, 'outcome', ['all', 'win', 'loss', 'draw', 'void'], 'all'),
     opponent: pick(query, 'opponent', ['all', 'jev', 'local', 'fallback'], 'all'), player, cursor: Number(cursor)};
@@ -36,13 +37,15 @@ export function readFilters(query) {
 async function selection(app, session, f, {ranked = false} = {}) {
   const now = app.now(), clauses = ["m.phase='complete'"], args = [];
   const add = (sql, ...values) => { clauses.push(sql); args.push(...values); };
+  let context = null;
   if (f.scope === 'me') { if (!session) throw httpError(401, 'session_required'); add('m.owner_key=?', ownerKey(session)); }
-  else { const context = authorizeScope(session, f.scope, now); if (context) add('m.guild_id=?', context.guildId); if (f.scope === 'channel') add('m.channel_id=?', context.channelId); }
+  else { context = authorizeScope(session, f.scope, now); if (context) add('m.guild_id=?', context.guildId); if (f.scope === 'channel') add('m.channel_id=?', context.channelId); }
   let person = null;
   if (f.player) {
     if (f.scope === 'me') throw httpError(422, 'invalid_player');
-    // A player is addressed by one of their verified ranked matches in this same scope, so no Discord id is ever sent to the page.
-    person = await app.store.get(`SELECT m.user_id AS id,u.display_name AS name FROM matches m JOIN users u ON u.discord_id=m.user_id WHERE ${clauses.join(' AND ')} AND m.id=? AND m.eligible=1 AND m.verification='verified'`, ...args, f.player);
+    // The reference opens only for this very scope, and still names someone only if they have a verified ranked result in it.
+    const id = await (await playerRefs(app.config.rateLimitSalt, refScope(f.scope, context))).open(f.player);
+    if (id) person = await app.store.get(`SELECT m.user_id AS id,u.display_name AS name FROM matches m JOIN users u ON u.discord_id=m.user_id WHERE ${clauses.join(' AND ')} AND m.user_id=? AND m.eligible=1 AND m.verification='verified' LIMIT 1`, ...args, id);
     if (!person) throw httpError(404, 'player_not_found', 'That player has no verified ranked result in this scope.');
     add('m.user_id=?', person.id); ranked = true;
   }
@@ -54,7 +57,7 @@ async function selection(app, session, f, {ranked = false} = {}) {
   if (f.opponent === 'local') add('m.eligibility_reasons_json LIKE ?', NOT_JEV);
   if (f.opponent === 'jev') add('m.eligibility_reasons_json NOT LIKE ?', NOT_JEV);
   if (f.opponent === 'fallback') add('m.eligibility_reasons_json LIKE ?', '%"jev_fallback"%');
-  return {where: clauses.join(' AND '), args, person};
+  return {where: clauses.join(' AND '), args, person, context};
 }
 const record = r => { const completed = r.wins + r.losses + r.draws; return {matches: r.matches, completed, voided: r.voided, wins: r.wins, losses: r.losses, draws: r.draws, winRate: ratio(r.wins, completed), winRateRange: wilson(r.wins, completed), clears: r.clears, clearRate: ratio(r.clears, completed), bestClearMs: r.best ?? null, meanClearMs: r.mean ?? null}; };
 const TALLY = "count(*) AS matches,coalesce(sum(m.outcome='void'),0) AS voided,coalesce(sum(m.outcome='win'),0) AS wins,coalesce(sum(m.outcome='loss'),0) AS losses,coalesce(sum(m.outcome='draw'),0) AS draws,count(CASE WHEN m.outcome!='void' THEN m.human_clear_ms END) AS clears,min(CASE WHEN m.outcome!='void' THEN m.human_clear_ms END) AS best,avg(CASE WHEN m.outcome!='void' THEN m.human_clear_ms END) AS mean";
@@ -120,11 +123,12 @@ export async function overview(app, session, query) {
 }
 export async function players(app, session, query) {
   const f = {...readFilters(query), player: null};
-  const {where, args} = await selection(app, session, f, {ranked: true}), base = `FROM matches m JOIN users u ON u.discord_id=m.user_id WHERE ${where} AND m.outcome!='void'`;
+  const {where, args, context} = await selection(app, session, f, {ranked: true}), base = `FROM matches m JOIN users u ON u.discord_id=m.user_id WHERE ${where} AND m.outcome!='void'`;
   const total = (await app.store.get(`SELECT count(DISTINCT m.user_id) AS n ${base}`, ...args)).n;
-  const rows = await app.store.all(`SELECT m.user_id AS id,u.display_name AS name,min(m.id) AS ref,max(m.finished_at) AS lastAt,count(DISTINCT date(m.finished_at/1000,'unixepoch')) AS days,${TALLY} ${base} GROUP BY m.user_id ORDER BY count(*) DESC,sum(m.outcome='win') DESC,m.user_id LIMIT ${PAGE} OFFSET ?`, ...args, f.cursor);
+  const rows = await app.store.all(`SELECT m.user_id AS id,u.display_name AS name,max(m.finished_at) AS lastAt,count(DISTINCT date(m.finished_at/1000,'unixepoch')) AS days,${TALLY} ${base} GROUP BY m.user_id ORDER BY count(*) DESC,sum(m.outcome='win') DESC,m.user_id LIMIT ${PAGE} OFFSET ?`, ...args, f.cursor);
   const rest = await selection(app, session, {...f, mode: 'all'}), unnamed = await app.store.get(`SELECT count(*) AS matches,coalesce(sum(m.user_id IS NULL),0) AS guest FROM matches m WHERE ${rest.where} AND NOT (m.eligible=1 AND m.verification='verified')`, ...rest.args);
-  return {scope: f.scope, filters: f, total, players: rows.map(r => ({ref: r.ref, name: r.name, you: r.id === session?.user_id, daysPlayed: r.days, lastAt: r.lastAt, ...record(r)})), unnamed: {matches: unnamed.matches, guestMatches: unnamed.guest}, nextCursor: f.cursor + PAGE < total ? String(f.cursor + PAGE) : null};
+  const refs = f.scope === 'me' ? null : await playerRefs(app.config.rateLimitSalt, refScope(f.scope, context)), sealed = refs ? await Promise.all(rows.map(r => refs.seal(r.id))) : [];
+  return {scope: f.scope, filters: f, total, players: rows.map((r, i) => ({ref: sealed[i] ?? null, name: r.name, you: r.id === session?.user_id, daysPlayed: r.days, lastAt: r.lastAt, ...record(r)})), unnamed: {matches: unnamed.matches, guestMatches: unnamed.guest}, nextCursor: f.cursor + PAGE < total ? String(f.cursor + PAGE) : null};
 }
 const SORTS = {newest: 'm.finished_at DESC,m.id', oldest: 'm.finished_at,m.id', fastest: 'm.human_clear_ms IS NULL,m.human_clear_ms,m.id', longest: "json_extract(m.result_json,'$.finishedAtMs') DESC,m.id"};
 export async function matches(app, session, query) {

@@ -66,7 +66,7 @@ export async function leaderboard(store, config, session, query, now = Date.now(
   const rows = page.length ? await store.all(`SELECT m.id,m.user_id,m.outcome,m.human_clear_ms,m.finished_at,m.eligible,m.verification FROM matches m WHERE ${where} AND m.user_id IN (${page.map(() => '?').join(',')}) ORDER BY m.finished_at,m.id LIMIT 4000`, ...args, ...page.map(p => p.userId)) : [];
   const byUser = new Map(); for (const r of rows) { if (!byUser.has(r.user_id)) byUser.set(r.user_id, []); byUser.get(r.user_id).push(r); }
   let rank = offset; // qualified players sort first, so their rank is simply their position
-  const entries = page.map(p => { const e = {userId: p.userId, displayName: p.displayName, ...aggregateMatches(byUser.get(p.userId) ?? [])}; e.provisional = e.completed < 20; e.rank = e.provisional ? null : ++rank; return e; });
+  const entries = page.map(p => { const e = {displayName: p.displayName, you: p.userId === (session?.user_id ?? ""), ...aggregateMatches(byUser.get(p.userId) ?? [])}; e.provisional = e.completed < 20; e.rank = e.provisional ? null : ++rank; return e; });
   return {scope, ...f, competitionKey: key, qualificationMatches: 20, weeklyBoundary: 'Monday 00:00 UTC', entries, totalPlayers: total, nextCursor: offset + 50 < total ? String(offset + 50) : null};
 }
 async function adminAnalytics(app) {

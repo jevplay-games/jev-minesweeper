@@ -123,7 +123,10 @@ def run():
         page.evaluate('window.scrollTo(0, 0)');page.screenshot(path=str(out/'desktop-reports.png'),full_page=True,animations='disabled')
         page.locator('#tab-history').click();page.locator('#historyTable button',has_text='Jev log').first.click()
         page.locator('#logTable button',has_text='Inspect').first.click();page.wait_for_selector('#turnTitle',timeout=10000)
-        assert page.locator('#logDetail .log-board .cell').count()==81
+        # The detail holds two boards, before and after the move; each is a full 9 by 9 grid, and only the first also marks Jev's choice.
+        for label in ['Opponent board before this move','Opponent board after this move']:
+            board=page.locator(f'#logDetail .log-board[aria-label="{label}"]');assert board.count()==1,label
+            assert board.locator('.cell').count()==81,label;assert board.locator('.cell.is-played').count()==1,label
         page.locator('#tab-leaderboards').click();page.wait_for_timeout(300)
         observations.append({'workflow':'separate Reports view: overview, matches, Jev log detail and public leaderboard empty state','pass':True})
         page.set_viewport_size({'width':390,'height':844})

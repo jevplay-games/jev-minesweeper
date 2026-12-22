@@ -83,13 +83,13 @@ Read-only, at most 60 requests a minute per player. `scope=me|world|server|chann
 | GET `/api/reports/log/:matchId/:seq` | One opponent decision in full. 404 for anyone else's match, 409 while it runs, 410 once its journal is removed |
 | POST `/api/reports/log/:matchId/:seq/evidence` | CSRF. `{expectedMove, reason, about}`, where `about` is `choice` or `safety_forecast`. Returns the Jagged file; stores and sends nothing. 409 when Jev did not decide the move |
 
-`ref` is the id of one of that player's ranked matches. It addresses them in these two reports and opens nothing: every match route checks ownership.
+`ref` is an opaque, encrypted filter value. It is bound to the scope it was issued in (world, one server, or one channel), is refused with a 404 anywhere else, and opens nothing. It stops working if `RATE_LIMIT_SALT` changes.
 
 ## Standings
 
 `GET /api/leaderboard?scope=world&preset=beginner&difficulty=normal&period=all`
 
-Scope world is public. Server/channel need a valid context grant and ignore browser-supplied alternative scope IDs. Results expose aggregate standings, qualification threshold, exact competition key, UTC week convention, total players, and `nextCursor`. Request subsequent pages only when a cursor is returned. Page size fifty. The current configuration's model/policy key is not silently combined with historical versions.
+Scope world is public. Server/channel need a valid context grant and ignore browser-supplied alternative scope IDs. Results expose aggregate standings, qualification threshold, exact competition key, UTC week convention, total players, and `nextCursor`. Request subsequent pages only when a cursor is returned. Page size fifty. An entry carries the display name and `you` (true on the caller's own row), never a Discord or match id. The current configuration's model/policy key is not silently combined with historical versions.
 
 ## Read-only operational endpoint
 

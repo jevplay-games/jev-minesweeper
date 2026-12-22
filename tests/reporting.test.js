@@ -62,11 +62,32 @@ test('other players are named only from verified ranked results, and never with 
  const rows=(await guest.get(q('matches',{scope:'world'}))).data;assert.equal(rows.total,1);assert.equal(rows.matches[0].name,'Ana Ranked');assert.equal(rows.matches[0].id,undefined);assert.equal(rows.matches[0].reasons,undefined);
  const world=(await guest.get(q('overview',{scope:'world'}))).data;assert.equal(world.record.matches,3);assert.equal(world.signedInPlayers,2);assert.equal(world.guestSessions,1);
  const one=(await guest.get(q('overview',{scope:'world',player:list.players[0].ref}))).data;assert.equal(one.player.name,'Ana Ranked');assert.equal(one.record.matches,1);
- assert.equal((await guest.get(q('overview',{scope:'world',player:practiceId}))).status,404,'a practice match does not identify its player');
+ assert.equal((await guest.get(q('overview',{scope:'world',player:rankedId}))).status,422,'a match id is not a player reference');
  const everything=JSON.stringify([list,rows,world,one]);for(const secret of[ANA,BEN,'Ben Practice',practiceId])assert.ok(!everything.includes(secret),secret);
- // The one id that is sent addresses a player in reports; it opens nothing of theirs.
- for(const path of[`/api/matches/${list.players[0].ref}`,`/api/matches/${rankedId}/replay`,q('log',{match:rankedId}),`/api/reports/log/${rankedId}/2`])assert.equal((await guest.get(path)).status,404,path);
+ assert.ok(!everything.includes(rankedId),'not even the ranked match has its id shown');
+ for(const path of[`/api/matches/${rankedId}`,`/api/matches/${rankedId}/replay`,q('log',{match:rankedId}),`/api/reports/log/${rankedId}/2`])assert.equal((await guest.get(path)).status,404,path);
  assert.equal((await guest.post(`/api/reports/log/${rankedId}/2/evidence`,{expectedMove:'reveal_0',reason:'not my match'})).status,404);
+}finally{await d.close();}});
+test('a player reference is opaque, stable, bound to the scope it came from, and useless when altered',async()=>{const d=await world();try{
+ const ana=await player(d,ANA,'Ana Ranked',[GUILD,CHANNEL]),peer=await player(d,BEN,'Ben Peer',[GUILD,'777456789012345678']),guest=await d.guest(),id=await play(d,ana,{mode:'ranked'});
+ d.app.database.raw.prepare("UPDATE matches SET eligible=1,verification='verified',eligibility_reasons_json='[]',guild_id=?,channel_id=? WHERE id=?").run(GUILD,CHANNEL,id);
+ const refIn=async(p,scope)=>(await p.get(q('players',{scope}))).data.players[0].ref,use=async(p,scope,ref)=>(await p.get(q('overview',{scope,player:ref}))).status;
+ const refs={world:await refIn(guest,'world'),server:await refIn(peer,'server'),channel:await refIn(ana,'channel')};assert.equal(new Set(Object.values(refs)).size,3);assert.equal(await refIn(ana,'world'),refs.world);
+ for(const scope of Object.keys(refs))for(const from of Object.keys(refs))assert.equal(await use(ana,scope,refs[from]),scope===from?200:404,`${from} reference in ${scope}`);
+ for(const path of['matches','overview'])assert.equal((await peer.get(q(path,{scope:'server',player:refs.server}))).data.player.name,'Ana Ranked');
+ assert.equal((await peer.get(q('players',{scope:'channel'}))).data.total,0);assert.equal(await use(peer,'channel',refs.channel),404,'another channel of the same server');assert.equal(await use(guest,'server',refs.server),403,'a reference is no substitute for the verified launch');
+ const flipped=refs.world.slice(0,30)+(refs.world[30]==='A'?'B':'A')+refs.world.slice(31);assert.equal(await use(guest,'world',flipped),404);assert.equal(await use(guest,'world','A'.repeat(70)),404);assert.equal((await ana.get(q('overview',{player:refs.world}))).status,422,'my own record takes no player');
+ for(const ref of Object.values(refs)){const bytes=Buffer.from(ref,'base64url').toString('latin1');for(const secret of[ANA,GUILD,CHANNEL,id])assert.ok(!ref.includes(secret)&&!bytes.includes(secret));}
+}finally{await d.close();}});
+test('no shared report holds an id of a match, player, session, server or channel, whoever asks',async()=>{const d=await world();try{
+ const ana=await player(d,ANA,'Ana Ranked',[GUILD,CHANNEL]),ben=await player(d,BEN,'Ben Peer',[GUILD,CHANNEL]),guest=await d.guest(),mine=[await play(d,ana,{mode:'ranked'})],others=[await play(d,ben,{mode:'ranked'}),await play(d,guest)];
+ d.app.database.raw.prepare('UPDATE matches SET guild_id=?,channel_id=?').run(GUILD,CHANNEL);d.app.database.raw.prepare("UPDATE matches SET eligible=1,verification='verified' WHERE user_id IS NOT NULL").run();
+ const secret=[ANA,BEN,GUILD,CHANNEL,...others,...d.rows('SELECT owner_key AS k FROM matches').map(r=>r.k),...d.rows('SELECT token_hash AS k FROM sessions').map(r=>r.k),...d.rows('SELECT creation_request_id AS k FROM matches').map(r=>r.k),...d.rows('SELECT competition_key AS k FROM matches').map(r=>r.k)];
+ for(const scope of['world','server','channel'])for(const path of['overview','players','matches']){const r=await ana.get(q(path,{scope}));assert.equal(r.status,200);const body=JSON.stringify(r.data);for(const s of secret)assert.ok(!body.includes(s),`${scope} ${path} holds ${s}`);
+  assert.equal(body.includes(mine[0]),path==='matches','only the caller’s own match carries its id');}
+ for(const scope of['world','server','channel']){const r=await ana.get(`/api/leaderboard?scope=${scope}`);assert.equal(r.status,200);assert.deepEqual(r.data.entries.map(e=>[e.displayName,e.you]).sort(),[['Ana Ranked',true],['Ben Peer',false]]);
+  const body=JSON.stringify(r.data.entries);for(const s of[...secret,...mine])assert.ok(!body.includes(s),`${scope} leaderboard holds ${s}`);}
+ assert.ok((await(await d.guest()).get('/api/leaderboard?scope=world')).data.entries.every(e=>e.you===false),'a guest is nobody on the board');
 }finally{await d.close();}});
 test('the log is closed during a match and after the journal is removed',async()=>{const d=await world();try{const g=await d.guest(),{data:s}=await g.post('/api/matches',options());await g.post(`/api/matches/${s.id}/actions`,act({type:'start',cell:40}));await d.idle();d.clock.advance(1000);await g.get(`/api/matches/${s.id}`);
  for(const path of[q('log',{match:s.id}),`/api/reports/log/${s.id}/2`]){const r=await g.get(path);assert.equal(r.status,409);assert.equal(r.data.error.code,'log_available_after_match');}assert.equal((await g.get(q('log'))).data.total,0);
