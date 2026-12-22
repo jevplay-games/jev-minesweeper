@@ -5,8 +5,9 @@ import {csv,analyzeReplay} from '/shared/analytics.js';
 import {MODEL} from '/shared/decisions.js';
 import {POLICY_VERSION} from '/shared/solver.js';
 import {opponentView,metricLabel,metricValue} from './opponent.js';
+import {createReports} from './reports.js';
 const $=id=>document.getElementById(id);
-let me=null,snapshot=null,unsubscribe=null,offline=null,report=null,reportIsOffline=false,reportReplay=null,livePoints=[],focusCell=40,flagMode=false,actionQueue=Promise.resolve(),historyCursor=null,leaderboardCursor=null,frames=[],lastAutoReport=null;
+let me=null,snapshot=null,unsubscribe=null,offline=null,report=null,reportIsOffline=false,reportReplay=null,livePoints=[],focusCell=40,flagMode=false,actionQueue=Promise.resolve(),leaderboardCursor=null,frames=[],lastAutoReport=null;
 let receivedAt=performance.now(),receivedElapsed=0;
 const text=(id,value)=>{$(id).textContent=value;};
 const number=(v,digits=0)=>v===null||v===undefined||!Number.isFinite(v)?'—':v.toLocaleString(undefined,{maximumFractionDigits:digits});
@@ -35,7 +36,7 @@ function renderBoard(element,board,interactive=false){
       for(let c=0;c<board.width;c++){const cell=document.createElement(interactive?'button':'span');cell.className='cell';cell.dataset.cell=r*board.width+c;cell.setAttribute('role','gridcell');if(interactive){cell.type='button';cell.tabIndex=-1;}row.append(cell);}element.append(row);
     }
   }
-  focusCell=Math.min(focusCell,board.cells.length-1);
+  if(interactive)focusCell=Math.min(focusCell,board.cells.length-1); // replay and log boards never move the player's place
   for(const cell of element.querySelectorAll('[data-cell]')){
     const i=Number(cell.dataset.cell),v=board.cells[i];let label;
     const prev=cell.dataset.v===undefined?null:Number(cell.dataset.v);
@@ -77,6 +78,7 @@ function render(){
   const e=snapshot?.eligibility;
   text('liveVerification',!snapshot?'Not started':phase!=='complete'?'Not yet final':e.verification==='verified'?(e.eligible?'Verified ranked':'Verified rules'):e.verification==='local-only'?'Local only':e.verification);
   text('matchMode',offline?'Offline · unofficial':e?.eligible?'Verified ranked':e?.requested&&!e?.reasons.length?'Ranked candidate':'Unofficial practice');
+  $('openReport').hidden=phase!=='complete'||unopened();$('raceStrip').hidden=!snapshot;text('raceText',phase==='complete'?`Your last match is over: ${{win:'you won',loss:'the opponent won',draw:'a draw',void:'voided'}[snapshot.outcome]}.`:phase==='running'?`Your match is still running. You ${h.revealedSafe}, opponent ${j.revealedSafe} of ${target} safe squares.`:'Your board is ready when you are.');
   $('resign').disabled=!snapshot||phase==='complete';$('loadReport').disabled=!snapshot||phase!=='complete';
   $('contextLabel').hidden=!(launch||me?.context);if(launch)$('context').value='current';
   $('decisionPanel').hidden=!$('analysisToggle').checked;
@@ -84,7 +86,7 @@ function render(){
   if(unopened())notify('This match ended before its first move. Click any square to open a fresh one.');
   else if(phase==='complete'){
     const label={win:'You win',loss:'Opponent wins',draw:'Draw',void:'Match voided'}[snapshot.outcome];
-    notify(`${label} · ${codeText(snapshot.outcomeReason)}. ${e.eligible?'Verified ranked result.':`Unofficial: ${e.reasons.map(codeText).join(', ')}.`} Post-game analytics are available below.`,PLAQUE[snapshot.outcome]||'');
+    notify(`${label} · ${codeText(snapshot.outcomeReason)}. ${e.eligible?'Verified ranked result.':`Unofficial: ${e.reasons.map(codeText).join(', ')}.`} The full report is in Reports.`,PLAQUE[snapshot.outcome]||'');
   }else if(phase==='running'){
     const message=h.status==='exploded'?'Your board exploded. The opponent must still clear; watch it finish or resign.':j.status==='exploded'?'The opponent exploded. Clear your board to win.':`Clear every safe cell. ${offline?'Offline practice is never ranked.':'Hidden layouts and official timing remain server-side.'}`;
     notify(message);
@@ -121,7 +123,18 @@ function table(container,headers,rows){container.replaceChildren();if(!rows.leng
   const t=document.createElement('table'),head=document.createElement('thead'),hr=document.createElement('tr');for(const h of headers){const th=document.createElement('th');th.textContent=h;th.scope='col';hr.append(th);}head.append(hr);t.append(head);const body=document.createElement('tbody');for(const values of rows){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');if(value instanceof Node)td.append(value);else td.textContent=value===null||value===undefined?'—':String(value);tr.append(td);}body.append(tr);}t.append(body);container.append(t);
 }
 function stats(container,items){container.replaceChildren();for(const[label,value]of items){const d=document.createElement('div');d.className='stat';const l=document.createElement('span');l.textContent=label;const v=document.createElement('strong');v.textContent=value;d.append(l,v);container.append(d);}}
-function switchTab(name){for(const button of document.querySelectorAll('[role=tab]')){const active=button.dataset.panel===name;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(`panel-${button.dataset.panel}`).hidden=!active;}if(name==='history')loadHistory().catch(showError);if(name==='leaderboards')loadLeaderboard().catch(e=>{text('leaderboardNote',e.message);});if(name==='live')drawLive();if(name==='report'&&report)drawHeatmaps();}
+/* The page has two views, Play and Reports. Changing view only hides one and shows the other: the match, its polling and the board stay as
+   they are, so a player comes back to exactly the game they left. The address carries #reports, so Back and a reload work. */
+let view='play';
+function showView(next,{push=true}={}){
+  view=next;const reports=next==='reports';$('main').hidden=reports;$('reports').hidden=!reports;
+  for(const b of [$('viewPlay'),$('viewReports')]){if(b.dataset.view===next)b.setAttribute('aria-current','page');else b.setAttribute('aria-current','false');}
+  $('skipLink').setAttribute('href',reports?'#reportsTitle':'#humanBoard');text('skipLink',reports?'Skip to reports':'Skip to game');
+  if(push)history.pushState(null,'',`${location.pathname}${location.search}${reports?'#reports':''}`);
+  if(reports)switchTab($('reports').querySelector('[role=tab][aria-selected=true]').dataset.panel);else drawLive();
+  window.scrollTo?.(0,0);
+}
+function switchTab(name){const list=$(`tab-${name}`).closest('[role=tablist]');for(const button of list.querySelectorAll('[role=tab]')){const active=button.dataset.panel===name;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(`panel-${button.dataset.panel}`).hidden=!active;}if(['overview','players','history','log'].includes(name))reports.show(name);if(name==='leaderboards')loadLeaderboard().catch(e=>{text('leaderboardNote',e.message);});if(name==='live')drawLive();if(name==='report'&&report)drawHeatmaps();}
 function showError(e){notify(e.message||String(e),'error');}
 async function refreshMe(){me=await request('/api/me');setCsrf(me.csrfToken);text('identity',me.user?.displayName||'Guest player');$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;$('login').disabled=!me.features.discord;$('login').title=me.features.discord?'Sign in using Discord':'Discord credentials are not configured on this server';$('contextLabel').hidden=!(me.context||launch);return me;}
 async function createServerMatch(){
@@ -202,7 +215,7 @@ $('flagMode').onclick=()=>setMode(true);$('revealMode').onclick=()=>setMode(fals
 $('newGame').onclick=()=>newGame().catch(showError);$('offline').onclick=()=>newGame(true).catch(showError);$('resign').onclick=()=>{if(confirm('Resign this match? A started match records a loss.'))queueAction(()=>submit({type:'resign'}));};
 $('login').onclick=()=>{location.href='/api/auth/discord';};$('logout').onclick=async()=>{try{await request('/api/logout',{method:'POST'});location.reload();}catch(e){showError(e);}};
 for(const id of ['preset','difficulty','analysisToggle','cellSize'])$(id).addEventListener('change',()=>{savePreferences();if(!snapshot||id==='cellSize')render();$('decisionPanel').hidden=!$('analysisToggle').checked;});
-for(const button of document.querySelectorAll('[role=tab]')){button.addEventListener('click',()=>switchTab(button.dataset.panel));button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')],index=tabs.indexOf(button),next=tabs[(index+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];switchTab(next.dataset.panel);next.focus();});}
+for(const button of document.querySelectorAll('[role=tab]')){button.addEventListener('click',()=>switchTab(button.dataset.panel));button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=[...button.closest('[role=tablist]').querySelectorAll('[role=tab]')],index=tabs.indexOf(button),next=tabs[(index+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];switchTab(next.dataset.panel);next.focus();});}
 async function loadReport(id=snapshot?.id,isOffline=Boolean(offline)){
   if(!id)return;text('reportStatus','Computing metrics from the sealed event log…');$('loadReport').disabled=true;
   try{
@@ -211,7 +224,7 @@ async function loadReport(id=snapshot?.id,isOffline=Boolean(offline)){
     if(isOffline){report=await offline.analytics();reportReplay=offline.replay();}
     else{const [replay,ops]=await Promise.all([fetchReplay(id),request(`/api/matches/${id}/operations`)]);reportReplay=replay;report=await analyzeReplay(replay,{audits:ops.audits,pricePerMillion:ops.pricePerMillion,verified:true});}
     reportIsOffline=isOffline;renderReport();}
-  finally{$('loadReport').disabled=!snapshot||snapshot.phase!=='complete';}
+  finally{$('reportLog').hidden=!report||reportIsOffline;$('loadReport').disabled=!snapshot||snapshot.phase!=='complete';}
 }
 $('loadReport').onclick=()=>loadReport().catch(e=>{text('reportStatus',e.message);showError(e);});
 function renderReport(){
@@ -249,22 +262,25 @@ $('exportReplay').onclick=()=>getReportReplay().then(r=>download(r,`safesweep-${
 $('viewReplay').onclick=async()=>{try{const replay=await getReportReplay(),state=await createMatch(replay.config,replay.seeds,replay.matchId);frames=[{view:observeMatch(state),caption:'Before the protected opening'}];for(const e of replay.events){await applyRecordedEvent(state,e);frames.push({view:observeMatch(state),caption:`Event ${e.seq} · ${codeText(e.actor)} · ${e.type} · ${ms(e.atMs)}`});}$('replayStep').max=frames.length-1;$('replayStep').value='0';renderReplay();$('replayDialog').showModal();}catch(e){showError(e);}};
 function renderReplay(){const frame=frames[Number($('replayStep').value)];if(!frame)return;text('replayCaption',frame.caption);renderBoard($('replayHuman'),frame.view.boards.human,false);renderBoard($('replayJev'),frame.view.boards.jev,false);}
 $('replayStep').oninput=renderReplay;$('replayPrev').onclick=()=>{$('replayStep').value=Math.max(0,Number($('replayStep').value)-1);renderReplay();};$('replayNext').onclick=()=>{$('replayStep').value=Math.min(frames.length-1,Number($('replayStep').value)+1);renderReplay();};$('closeReplay').onclick=()=>$('replayDialog').close();
-function filterQuery(period){return new URLSearchParams({preset:$('preset').value,difficulty:$('difficulty').value,period});}
-async function loadHistory(cursor=null){const q=filterQuery($('historyPeriod').value);q.set('mode',$('historyMode').value);if(cursor)q.set('cursor',cursor);const data=await request(`/api/analytics/profile?${q}`),s=data.summary;stats($('historySummary'),[['Completed',number(s.completed)],['Wins / losses / draws',`${s.wins} / ${s.losses} / ${s.draws}`],['Clear-win rate',percent(s.clearWinRate)],['Best actual clear',ms(s.clearTimeMs.min)],['Current / best streak',`${s.currentWinStreak} / ${s.bestWinStreak}`]]);
-  table($('historyTable'),['Finished','Difficulty','Result','Eligibility','Clear time','Report'],data.matches.map(m=>{const b=document.createElement('button');b.type='button';b.className='jv-link-btn';b.textContent='Inspect';b.setAttribute('aria-label',`Inspect the match finished ${new Date(m.finished_at).toLocaleString()}`);b.onclick=()=>{switchTab('report');loadReport(m.id,false).catch(e=>text('reportStatus',e.message));};return[new Date(m.finished_at).toLocaleString(),[...$('difficulty').options].find(o=>o.value===m.ai_difficulty)?.textContent??m.ai_difficulty,m.outcome,m.eligible?'Ranked':'Unofficial',ms(m.human_clear_ms),b];}));historyCursor=data.nextCursor;$('historyMore').hidden=!historyCursor;
-}
-async function loadLeaderboard(cursor=null){const q=filterQuery($('leaderboardPeriod').value);q.set('scope',$('leaderboardScope').value);if(cursor)q.set('cursor',cursor);const data=await request(`/api/leaderboard?${q}`);table($('leaderboardTable'),['Rank','Player','Clear-win rate','W','L','D','Games','Best clear','Streak'],data.entries.map(e=>[e.provisional?`${e.completed}/20`:e.rank,e.displayName,percent(e.clearWinRate),e.wins,e.losses,e.draws,e.completed,ms(e.clearTimeMs.min),e.currentWinStreak]));text('leaderboardNote',`${data.totalPlayers} players · ${data.scope} · ${data.weeklyBoundary} · ${data.competitionKey}`);leaderboardCursor=data.nextCursor;$('leaderboardMore').hidden=!leaderboardCursor;}
-$('refreshHistory').onclick=()=>loadHistory().catch(showError);$('historyMore').onclick=()=>loadHistory(historyCursor).catch(showError);for(const id of['historyPeriod','historyMode'])$(id).onchange=()=>loadHistory().catch(showError);
-$('refreshLeaderboard').onclick=()=>loadLeaderboard().catch(e=>text('leaderboardNote',e.message));$('leaderboardMore').onclick=()=>loadLeaderboard(leaderboardCursor).catch(showError);for(const id of['leaderboardScope','leaderboardPeriod'])$(id).onchange=()=>loadLeaderboard().catch(e=>text('leaderboardNote',e.message));
+async function loadLeaderboard(cursor=null){const q=new URLSearchParams({preset:$('leaderboardPreset').value,difficulty:$('leaderboardDifficulty').value,period:$('leaderboardPeriod').value});q.set('scope',$('leaderboardScope').value);if(cursor)q.set('cursor',cursor);const data=await request(`/api/leaderboard?${q}`);table($('leaderboardTable'),['Rank','Player','Clear-win rate','W','L','D','Games','Best clear','Streak'],data.entries.map(e=>[e.provisional?`${e.completed}/20`:e.rank,e.displayName,percent(e.clearWinRate),e.wins,e.losses,e.draws,e.completed,ms(e.clearTimeMs.min),e.currentWinStreak]));text('leaderboardNote',`${data.totalPlayers} players · ${data.scope} · ${data.weeklyBoundary} · ${data.competitionKey}`);leaderboardCursor=data.nextCursor;$('leaderboardMore').hidden=!leaderboardCursor;}
+$('refreshLeaderboard').onclick=()=>loadLeaderboard().catch(e=>text('leaderboardNote',e.message));$('leaderboardMore').onclick=()=>loadLeaderboard(leaderboardCursor).catch(showError);for(const id of['leaderboardPreset','leaderboardDifficulty','leaderboardScope','leaderboardPeriod'])$(id).onchange=()=>loadLeaderboard().catch(e=>text('leaderboardNote',e.message));
 $('exportHistory').onclick=()=>downloadEndpoint('/api/exports/history.csv','safesweep-history.csv').catch(showError);$('exportProfile').onclick=()=>downloadEndpoint('/api/exports/me.json','safesweep-profile.json').catch(showError);
-window.addEventListener('resize',()=>{drawLive();if(report&&!$('panel-report').hidden)drawHeatmaps();});
+function openMatchReport(id){if(view!=='reports')showView('reports');switchTab('report');loadReport(id,false).catch(e=>text('reportStatus',e.message));}
+const reports=createReports({request,download,renderBoard,openMatch:openMatchReport,switchTab,ready:()=>booted,identity:()=>me?.user?`Signed in as ${me.user.displayName}. Your matches on every device.`:'Guest matches of this browser session. Sign in with Discord to keep a lasting record.'});
+$('viewPlay').onclick=()=>{if(view!=='play')showView('play');};$('viewReports').onclick=()=>{if(view!=='reports'){showView('reports');booted.then(()=>{if(view==='reports')reports.sync();});}};$('backToGame').onclick=()=>{showView('play');$('humanBoard').querySelector('[tabindex="0"]')?.focus();};
+$('openReport').onclick=()=>{showView('reports');switchTab('report');if(report?.matchId!==snapshot?.id)loadReport().catch(e=>text('reportStatus',e.message));};
+$('reportLog').onclick=()=>reports.showLog(report.matchId);
+window.addEventListener('popstate',()=>{const next=location.hash==='#reports'?'reports':'play';if(next!==view)showView(next,{push:false});});
+window.addEventListener('resize',()=>{if(view==='play')drawLive();if(report&&!$('panel-report').hidden)drawHeatmaps();});
 setInterval(()=>{const elapsed=snapshot?.phase==='running'?receivedElapsed+performance.now()-receivedAt:receivedElapsed;text('clock',time(elapsed));},100);
 render();
-let serverUp=false;
+let serverUp=false,booted=Promise.resolve();
 // Clicks go through actionQueue, so a square chosen while the page is still connecting becomes the opening once the match exists. Without
 // this it would start a second guest session and a second match beside the ones being created here.
-actionQueue=boot().catch(showError);
+actionQueue=booted=boot().catch(showError);
 async function boot(){
+  if(location.hash==='#reports')queueMicrotask(()=>showView('reports',{push:false})); // the game still starts behind it, so it is ready on return
+  $('leaderboardPreset').value=$('preset').value;$('leaderboardDifficulty').value=$('difficulty').value;
   if(new URLSearchParams(location.search).has('frame_id')){try{setBearer((await (await import('./activity.js')).signInWithDiscord(request)).token);}catch(e){notify(`Could not sign in through Discord. ${e.message}`,'error');}}
   try{await refreshMe();serverUp=true;connection(true);if(me.activeMatchId)await join(me.activeMatchId);render();}
   catch(e){connection(false);notify('Server connection unavailable. Starting offline practice in this already-loaded page.','error');}

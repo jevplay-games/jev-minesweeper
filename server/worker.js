@@ -10,6 +10,7 @@ import {getSession, ownerKey, csrf, httpError, equal, securityHeaders, allowDisc
 import {discordReady, loginUrl, oauthCallback, interaction, resolveContext, authorizeScope} from './discord.js';
 import {activityConfig, createActivitySession} from './activity.js';
 import {create, snapshot, action, loadOwned, replayPage, eventsPage, operations, maintenance} from './matches.js';
+import {overview, players, matches as matchReport, log as jevLog, turnDetail, evidence, cached} from './reporting.js';
 import {aggregateMatches, csv} from '../public/shared/analytics.js';
 import {PRESETS, RuleError} from '../public/shared/engine.js';
 const limiter = new RateLimiter();
@@ -124,6 +125,13 @@ async function route(app, request, url, out) {
     out.cookies.push(done.setCookie); return new Response(null, {status: 302, headers: {'Cache-Control': 'no-store', Location: config.origin}});
   }
   if (method === 'GET' && route === '/api/leaderboard') { app.waitUntil(maintenance(app).catch(() => {})); return json(200, await leaderboard(store, config, session, url.searchParams, app.now())); }
+  if (method === 'GET' && route.startsWith('/api/reports/')) {
+    if (!limiter.take(`reports:${session ? ownerKey(session) : ip}`, 60, 60000, app.now())) throw httpError(429, 'report_rate_limit');
+    if (route === '/api/reports/overview') return json(200, await cached(app, session, url.searchParams, 'overview', () => overview(app, session, url.searchParams)));
+    if (route === '/api/reports/players') return json(200, await players(app, session, url.searchParams));
+    if (route === '/api/reports/matches') return json(200, await matchReport(app, session, url.searchParams));
+    if (route === '/api/reports/log') return json(200, await jevLog(app, session, url.searchParams));
+  }
   if (!session) throw httpError(401, 'session_required');
   const owner = ownerKey(session);
   if (method === 'POST') csrf(request, session, config);
@@ -156,6 +164,9 @@ async function route(app, request, url, out) {
     const context = existing ? null : await resolveContext(store, session, body, config, app.now());
     return json(201, await create(app, session, body, context));
   }
+  const turn = route.match(/^\/api\/reports\/log\/([a-f0-9-]{36})\/(\d{1,5})(\/evidence)?$/);
+  if (turn && method === 'GET' && !turn[3]) return json(200, await turnDetail(app, session, turn[1], Number(turn[2])));
+  if (turn && method === 'POST' && turn[3]) { const body = jsonBody(await readBody(request, 8192), request); keysOnly(body, ['expectedMove','reason','about']); return json(200, await evidence(app, session, turn[1], Number(turn[2]), body)); }
   const match = route.match(/^\/api\/matches\/([a-f0-9-]{36})(?:\/(actions|replay|operations|export))?$/);
   if (!match) throw httpError(404, 'not_found');
   const [, matchId, operation = 'snapshot'] = match;

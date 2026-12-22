@@ -1,0 +1,48 @@
+/* The Play / Reports switch and the Reports view. Colours, type and spacing are the shared tokens in brand.css; the two chart colours are the
+   pair game.css already uses for the players. Nothing here relies on colour alone: tabs carry an underline, chart parts a legend and a fixed
+   order, and the played and proposed squares different outlines plus words. */
+:root{--view-bar:52px}
+.view-bar{display:flex;gap:var(--s2);width:100%;max-width:var(--shell);height:var(--view-bar);margin:0 auto;padding:var(--s2) var(--s4) 0}
+.view-bar button{min-height:var(--tap);min-width:7rem;padding:0 var(--s4);border:1px solid var(--ink);border-radius:0;background:var(--grey);color:var(--ink);font-family:var(--font-pixel);font-size:var(--fs-lg);letter-spacing:.04em;box-shadow:var(--drop-sm)}
+.view-bar button[aria-current=page]{background:var(--ink);color:var(--paper);text-decoration:underline;text-decoration-color:var(--magenta);text-decoration-thickness:3px;text-underline-offset:6px;box-shadow:none}
+/* The board is sized from the window height; it gives up exactly the height of the switch. */
+.board{--cell-h:calc((100vh - var(--header-h) - var(--view-bar) - var(--fit-reserve)) / var(--rows,9) - var(--gap))}
+@supports(height:1dvh){.board{--cell-h:calc((100dvh - var(--header-h) - var(--view-bar) - var(--fit-reserve)) / var(--rows,9) - var(--gap))}}
+/* Picture-in-picture shows the board whichever view was open. */
+@media(max-height:420px) and (max-width:640px){:root{--view-bar:0px}#main[hidden]{display:flex!important}}
+@media(max-width:600px){.view-bar{padding-inline:var(--s3)}.view-bar button{flex:1;min-width:0}}
+
+.reports h1{font-size:var(--fs-2xl);margin:0}.reports h1:focus{outline:none}
+.reports .muted,.reports table,.reports .fact-list{font-size:var(--fs-xs)}
+.reports-head{margin:0}
+.race-strip{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;justify-content:space-between;padding:var(--s3) var(--s4);border:1px solid var(--ink);border-left:6px solid var(--chart-human);background:var(--paper);font-size:var(--fs-sm);box-shadow:var(--drop-sm)}
+.report-filters{padding:var(--s4);background:var(--surface);border:1px solid var(--line);box-shadow:var(--raise)}
+.report-filters p{margin:var(--s3) 0 0}.report-filters details{margin-top:0}.report-filters .filter-row{margin:0;gap:var(--s3)}
+.scope-switch{flex-wrap:wrap}.scope-switch button{flex:1 1 auto;white-space:nowrap;border:0}
+.report-block{margin-top:var(--s5);min-width:0}.report-block>h3{margin:0 0 var(--s1)}.report-heading{margin-top:var(--s6);font-size:var(--fs-lg)}
+.reports .report-columns>*{min-width:0}
+.reports td{white-space:normal;vertical-align:top;font-variant-numeric:tabular-nums}.reports th{white-space:nowrap;background:var(--sunken)}
+.reports .stat small{display:block;margin-top:var(--s1);font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.reports .stat span{font-size:var(--fs-xs)}
+.row-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}.jv-link-btn{min-height:var(--tap)}
+.row-tag{display:inline-block;margin-left:var(--s1);padding:0 var(--s1);border:1px solid var(--ink);background:var(--paper);font-size:var(--fs-xs);font-weight:700}.row-tag.is-bad{background:var(--ink);color:var(--paper);margin:0}
+
+.trend{display:block;width:100%;height:auto;max-height:260px}.trend-grid{stroke:var(--line-soft);stroke-width:1}.trend-text{fill:var(--ink);font-size:12px}.trend-hit{fill:transparent}
+.trend-bar.is-win{fill:var(--chart-human)}.trend-bar.is-draw{fill:#8A8A8A}.trend-bar.is-loss{fill:var(--chart-jev)}g:hover>.trend-hit{fill:var(--line-soft)}
+.trend-box{padding:var(--s3);border:1px solid var(--line);background:var(--paper)}.trend-legend{display:flex;flex-wrap:wrap;gap:var(--s4);font-size:var(--fs-xs)}
+.trend-legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:var(--s2);vertical-align:-1px;border:1px solid var(--ink)}
+.trend-legend .is-win::before{background:var(--chart-human)}.trend-legend .is-draw::before{background:#8A8A8A}.trend-legend .is-loss::before{background:var(--chart-jev)}
+@media(max-width:600px){.trend-text{font-size:20px}}
+
+.log-detail{margin-top:var(--s5);padding-top:var(--s4);border-top:3px solid var(--ink)}.log-detail h3:focus{outline:none}.log-detail h4{font-size:var(--fs-sm);margin:0 0 var(--s2)}
+.decided{font-size:var(--fs-sm);line-height:1.6}
+.log-board{--cell-size:clamp(20px,calc((100cqw - var(--cols,9) * 3px - 22px) / var(--cols,9)),30px)}
+.log-board .cell.is-proposed{outline:3px dashed var(--ink);outline-offset:-3px}.log-board .cell.is-played{box-shadow:inset 0 0 0 4px var(--magenta),inset 0 0 0 5px var(--ink)}
+.mark-legend{display:flex;flex-wrap:wrap;gap:var(--s4);font-size:var(--fs-xs)}.mark-legend span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:var(--s2);vertical-align:-2px;background:var(--paper)}
+.mark-legend .is-proposed::before{outline:2px dashed var(--ink);outline-offset:-2px}.mark-legend .is-played::before{box-shadow:inset 0 0 0 3px var(--magenta),inset 0 0 0 4px var(--ink)}
+.fact-list{margin:0}.fact-list div{display:flex;justify-content:space-between;gap:var(--s4);padding:var(--s2) 0;border-bottom:1px solid var(--line-soft)}.fact-list dt{color:var(--muted)}.fact-list dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.question{margin-top:var(--s3);padding:var(--s3);border:1px solid var(--line-soft);background:var(--paper);font-size:var(--fs-xs)}.question p{margin:var(--s2) 0}.question ul,.integrity-note ul{margin:var(--s2) 0 0;padding-left:var(--s5)}
+.flag-box{margin-top:var(--s5);padding:var(--s4);border:1px solid var(--ink);background:var(--paper)}.flag-form{display:grid;gap:var(--s3);margin-top:var(--s3)}.flag-form .field{display:grid;gap:var(--s2);font-size:var(--fs-xs);font-weight:650}
+.flag-form select,.flag-form textarea{width:100%;max-width:40rem;font:inherit;font-size:var(--fs-sm);font-weight:400}.flag-form textarea{padding:var(--s2);border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--text);resize:vertical}
+.evidence-file{max-height:24rem;overflow:auto;padding:var(--s3);border:1px solid var(--ink);background:var(--grey);font-size:var(--fs-xs);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:899px){.reports .report-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.report-filters .filter-row label{flex:1 1 45%;min-width:0}.report-filters select{width:100%;padding-right:var(--s4)}.scope-switch{display:grid;grid-template-columns:1fr 1fr}.reports .stat{padding:var(--s3)}.reports td,.reports th{padding:var(--s2)}}

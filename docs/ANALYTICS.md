@@ -158,6 +158,28 @@ Wilson intervals use z=1.959963984540054 with binary success defined as a match 
 
 Profile filters include preset, difficulty, This Week/All Time, and all/ranked/practice. History can include retained historical competition keys; inspect each row's key before comparison. Standings restrict to the current **exact competition key** and require twenty eligible completed games in the selected scope/period. The key includes rules, solver policy, model, preset, difficulty, cadence, and lateness tolerance. Weekly boundaries are Monday 00:00 UTC.
 
+## 10a. The Reports view
+
+Implementation: `server/reporting.js`, `public/reports.js`, `public/shared/jevlog.js`.
+
+- **Counted** matches are finished and not voided: wins + losses + draws. Every rate divides by them and is shown with that number. Win-rate ranges are the Wilson interval above.
+- **Named players** come only from verified ranked results, as on the leaderboards. Practice and guest matches count in shared totals without a name.
+- **Days** are UTC. Periods are rolling windows ending now, unlike the leaderboards' Monday week.
+- **Percentiles** here are nearest-rank, computed in the database; the per-match report interpolates.
+- **Decision figures** read the newest finished matches until 150 matches or 2,500 journal entries, and state how many matches that was. Results always count every match.
+- **Mine hit** on a decision is the last opponent move of a match whose opponent board exploded. No layout is read for it.
+- **Jev's choice was played** divides Jev answers whose `preferred_action` was the played move by all Jev answers. When they differ, the log names the rule that decided: proven moves first, then lower risk, then Jev's progress score, then its probability, then square order.
+- **Safety forecasts** count squares opened on a Jev safety answer. The forecast is `1 − mine risk`. Brier score and bands are as in section 8, but only for played squares.
+- **Confidence** bands show how concentrated Jev's choice was, next to what happened. It is not a chance of being right.
+
+### The Jev log (`jev-log-1.0.0`)
+
+One row per opponent move. The detail rebuilds the opponent's board from the recorded moves and shows it only when its fingerprint equals the recorded `observationHash`. Questions are rebuilt with the request code and shown only when the rebuilt candidates equal the recorded ones. A field an older record lacks is listed under `missing`; nothing is estimated in its place. Forced and local moves carry no Jev choice, confidence or probability, even if a record holds one. Jev returns typed answers only, so there is no reasoning to show.
+
+### The Jagged file (`jevplay-jagged-report`, version 1)
+
+Made on request for one move that Jev decided. It holds the player's expected move and reason, the model and policy versions, the position as Jev saw it, the questions, the candidates with Jev's probability, safety and progress answers, what was played and why, the immediate result, timing and calls, and what is missing. `report.about` says whether it concerns Jev's choice or its safety forecast. When the game overruled Jev, the report is about Jev's choice and says so.
+
 ## 11. Distribution convention
 
 Every `distribution` has `count`, `sum`, `min`, `max`, `mean`, `p50`, `p90`, `p95`, `p99`, and `populationStdDev`. Non-finite/non-numeric values are excluded. Empty distributions have count/sum zero and other fields null. Percentiles linearly interpolate the sorted values at `(n−1) × p`; standard deviation divides by n, not n−1.

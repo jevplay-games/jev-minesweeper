@@ -3,1282 +3,1409 @@
 > node --test
 
 TAP version 13
-# (node:5103) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: activity config exposes only the public client id
 ok 1 - activity config exposes only the public client id
   ---
-  duration_ms: 44.733299
+  duration_ms: 55.371796
   type: 'test'
   ...
 # {"event":"request_error","code":"discord_not_configured","message":"discord not configured","path":"/api/activity/config"}
 # Subtest: activity config needs Discord configured
 ok 2 - activity config needs Discord configured
   ---
-  duration_ms: 12.163829
+  duration_ms: 15.35849
   type: 'test'
   ...
 # Subtest: an SDK code becomes a bearer session: exchanged without a redirect uri, raw token not stored
 ok 3 - an SDK code becomes a bearer session: exchanged without a redirect uri, raw token not stored
   ---
-  duration_ms: 27.975694
+  duration_ms: 32.350221
   type: 'test'
   ...
 # Subtest: the bearer session works for reads and for mutations from the activity origin
 ok 4 - the bearer session works for reads and for mutations from the activity origin
   ---
-  duration_ms: 44.728995
+  duration_ms: 55.256714
   type: 'test'
   ...
 # Subtest: the activity origin is accepted only together with a bearer session
 ok 5 - the activity origin is accepted only together with a bearer session
   ---
-  duration_ms: 33.870792
+  duration_ms: 34.974497
   type: 'test'
   ...
 # {"event":"request_error","code":"oauth_token_exchange_failed","message":"oauth token exchange failed","path":"/api/activity/session"}
 # Subtest: session creation rejects foreign origins, missing codes, extra fields and Discord failures
 ok 6 - session creation rejects foreign origins, missing codes, extra fields and Discord failures
   ---
-  duration_ms: 39.056245
+  duration_ms: 33.894988
   type: 'test'
   ...
 # Subtest: a malformed bearer is ignored and a fresh anonymous session is created
 ok 7 - a malformed bearer is ignored and a fresh anonymous session is created
   ---
-  duration_ms: 4.620084
+  duration_ms: 3.995433
   type: 'test'
   ...
 # Subtest: only the document loaded with frame_id may be framed, and only by Discord
 ok 8 - only the document loaded with frame_id may be framed, and only by Discord
   ---
-  duration_ms: 18.193135
+  duration_ms: 13.596988
   type: 'test'
   ...
 # Subtest: the vendored SDK and activity module are served same-origin
 ok 9 - the vendored SDK and activity module are served same-origin
   ---
-  duration_ms: 5.493264
+  duration_ms: 4.802489
   type: 'test'
   ...
-# (node:5104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2417) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: health endpoint returns success
 ok 10 - health endpoint returns success
   ---
-  duration_ms: 42.587905
+  duration_ms: 54.66953
   type: 'test'
   ...
 # Subtest: static root and CSP are served without framework code
 ok 11 - static root and CSP are served without framework code
   ---
-  duration_ms: 8.083262
+  duration_ms: 15.334174
   type: 'test'
   ...
 # Subtest: shared rules are served to the browser from public/shared
 ok 12 - shared rules are served to the browser from public/shared
   ---
-  duration_ms: 28.94679
+  duration_ms: 50.329188
   type: 'test'
   ...
 # Subtest: server files, migrations and environment files are not served
 ok 13 - server files, migrations and environment files are not served
   ---
-  duration_ms: 20.356745
+  duration_ms: 41.243758
   type: 'test'
   ...
 # Subtest: guest match creation succeeds and cannot be ranked
 ok 14 - guest match creation succeeds and cannot be ranked
   ---
-  duration_ms: 35.200164
+  duration_ms: 22.845845
   type: 'test'
   ...
 # Subtest: browser-supplied guild and score fields are rejected
 ok 15 - browser-supplied guild and score fields are rejected
   ---
-  duration_ms: 14.508531
+  duration_ms: 11.251045
   type: 'test'
   ...
 # Subtest: match creation requires CSRF token
 ok 16 - match creation requires CSRF token
   ---
-  duration_ms: 10.363488
+  duration_ms: 10.875106
   type: 'test'
   ...
 # Subtest: match creation requires same origin
 ok 17 - match creation requires same origin
   ---
-  duration_ms: 20.813252
+  duration_ms: 12.612119
   type: 'test'
   ...
 # Subtest: duplicate creation id returns original match
 ok 18 - duplicate creation id returns original match
   ---
-  duration_ms: 20.447192
+  duration_ms: 17.869331
   type: 'test'
   ...
 # Subtest: creation id cannot be reused with a different body
 ok 19 - creation id cannot be reused with a different body
   ---
-  duration_ms: 13.201328
+  duration_ms: 22.819716
   type: 'test'
   ...
 # Subtest: one owner cannot keep multiple active matches
 ok 20 - one owner cannot keep multiple active matches
   ---
-  duration_ms: 8.461446
+  duration_ms: 12.459825
   type: 'test'
   ...
 # Subtest: different owner cannot read or act on a match
 ok 21 - different owner cannot read or act on a match
   ---
-  duration_ms: 30.212333
+  duration_ms: 36.997132
   type: 'test'
   ...
 # Subtest: unknown UUID error does not crash audit logging
 ok 22 - unknown UUID error does not crash audit logging
   ---
-  duration_ms: 6.043345
+  duration_ms: 8.290979
   type: 'test'
   ...
 # Subtest: active snapshots expose no hidden layout or seed
 ok 23 - active snapshots expose no hidden layout or seed
   ---
-  duration_ms: 20.712806
+  duration_ms: 32.255294
   type: 'test'
   ...
 # Subtest: active replay, journal export and post-game endpoints are locked
 ok 24 - active replay, journal export and post-game endpoints are locked
   ---
-  duration_ms: 20.392737
+  duration_ms: 25.289258
   type: 'test'
   ...
 # Subtest: the removed event-stream and server-analytics routes are gone
 ok 25 - the removed event-stream and server-analytics routes are gone
   ---
-  duration_ms: 15.479009
+  duration_ms: 18.627216
   type: 'test'
   ...
 # Subtest: wrong human board revision is rejected
 ok 26 - wrong human board revision is rejected
   ---
-  duration_ms: 12.136124
+  duration_ms: 17.697545
   type: 'test'
   ...
 # Subtest: idempotent action is applied exactly once
 ok 27 - idempotent action is applied exactly once
   ---
-  duration_ms: 13.976291
+  duration_ms: 25.876036
   type: 'test'
   ...
 # Subtest: a reused request id with a different body conflicts
 ok 28 - a reused request id with a different body conflicts
   ---
-  duration_ms: 17.552834
+  duration_ms: 21.411994
   type: 'test'
   ...
 # Subtest: two simultaneous commands on one revision cannot both apply
 ok 29 - two simultaneous commands on one revision cannot both apply
   ---
-  duration_ms: 44.980844
+  duration_ms: 36.746761
   type: 'test'
   ...
 # Subtest: forged opponent actor is rejected rather than selecting its board
 ok 30 - forged opponent actor is rejected rather than selecting its board
   ---
-  duration_ms: 13.601188
+  duration_ms: 47.010434
   type: 'test'
   ...
 # Subtest: resignation is verified; analytics derive from the verified replay with no fabricated clear time
 ok 31 - resignation is verified; analytics derive from the verified replay with no fabricated clear time
   ---
-  duration_ms: 34.107852
+  duration_ms: 46.381188
   type: 'test'
   ...
 # Subtest: a real generated board can be cleared and verified through the HTTP API
 ok 32 - a real generated board can be cleared and verified through the HTTP API
   ---
-  duration_ms: 273.910635
+  duration_ms: 247.081006
   type: 'test'
   ...
 # Subtest: the replay is served in pages that reassemble into the verifiable document, and the jsonl journal is the stored events
 ok 33 - the replay is served in pages that reassemble into the verifiable document, and the jsonl journal is the stored events
   ---
-  duration_ms: 242.758292
+  duration_ms: 289.281818
   type: 'test'
   ...
 # Subtest: world leaderboard is public and channel scope needs a valid launch grant
 ok 34 - world leaderboard is public and channel scope needs a valid launch grant
   ---
-  duration_ms: 6.542902
+  duration_ms: 6.424109
   type: 'test'
   ...
 # Subtest: admin analytics are unavailable without administrator authorization
 ok 35 - admin analytics are unavailable without administrator authorization
   ---
-  duration_ms: 1.813855
+  duration_ms: 1.567823
   type: 'test'
   ...
 # Subtest: profile and CSV exports are owner-only
 ok 36 - profile and CSV exports are owner-only
   ---
-  duration_ms: 7.414331
+  duration_ms: 9.661035
   type: 'test'
   ...
 # Subtest: Monday UTC boundary is explicit
 ok 37 - Monday UTC boundary is explicit
   ---
-  duration_ms: 0.258122
+  duration_ms: 0.303731
   type: 'test'
   ...
 # Subtest: leaderboard qualifies at 20 matches and keeps channel populations isolated
 ok 38 - leaderboard qualifies at 20 matches and keeps channel populations isolated
   ---
-  duration_ms: 9.217114
+  duration_ms: 7.278674
   type: 'test'
   ...
-# (node:5110) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2423) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: recorded mocked provider choices verify without network inference
 ok 39 - recorded mocked provider choices verify without network inference
   ---
-  duration_ms: 230.169767
+  duration_ms: 197.628429
   type: 'test'
   ...
 # Subtest: recorded provider usage and decision totals reconcile to analytics
 ok 40 - recorded provider usage and decision totals reconcile to analytics
   ---
-  duration_ms: 178.028377
+  duration_ms: 169.480996
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed observation hash in an applied decision
 ok 41 - rehashing cannot legitimize a changed observation hash in an applied decision
   ---
-  duration_ms: 77.010084
+  duration_ms: 88.330075
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed model in an applied decision
 ok 42 - rehashing cannot legitimize a changed model in an applied decision
   ---
-  duration_ms: 69.55944
+  duration_ms: 92.385667
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed candidate in an applied decision
 ok 43 - rehashing cannot legitimize a changed candidate in an applied decision
   ---
-  duration_ms: 73.901559
+  duration_ms: 91.597993
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed selected action in an applied decision
 ok 44 - rehashing cannot legitimize a changed selected action in an applied decision
   ---
-  duration_ms: 70.303288
+  duration_ms: 73.742204
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed false forced source in an applied decision
 ok 45 - rehashing cannot legitimize a changed false forced source in an applied decision
   ---
-  duration_ms: 77.530874
+  duration_ms: 77.795677
   type: 'test'
   ...
 # Subtest: rehashing cannot legitimize a changed invalid provider probability in an applied decision
 ok 46 - rehashing cannot legitimize a changed invalid provider probability in an applied decision
   ---
-  duration_ms: 59.544296
+  duration_ms: 68.045432
   type: 'test'
   ...
-# (node:5136) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2449) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: neighbors do not wrap at cell 0
 ok 47 - neighbors do not wrap at cell 0
   ---
-  duration_ms: 1.746916
+  duration_ms: 1.350457
   type: 'test'
   ...
 # Subtest: neighbors do not wrap at cell 1
 ok 48 - neighbors do not wrap at cell 1
   ---
-  duration_ms: 0.253779
+  duration_ms: 0.228149
   type: 'test'
   ...
 # Subtest: neighbors do not wrap at cell 4
 ok 49 - neighbors do not wrap at cell 4
   ---
-  duration_ms: 0.126482
+  duration_ms: 0.105879
   type: 'test'
   ...
 # Subtest: neighbors do not wrap at cell 8
 ok 50 - neighbors do not wrap at cell 8
   ---
-  duration_ms: 0.123268
+  duration_ms: 0.124032
   type: 'test'
   ...
 # Subtest: invalid board configuration is rejected
 ok 51 - invalid board configuration is rejected
   ---
-  duration_ms: 0.757134
+  duration_ms: 0.50603
   type: 'test'
   ...
 # Subtest: invalid difficulty rejected
 ok 52 - invalid difficulty rejected
   ---
-  duration_ms: 0.280633
+  duration_ms: 0.148919
   type: 'test'
   ...
 # Subtest: same generator inputs reconstruct same board
 ok 53 - same generator inputs reconstruct same board
   ---
-  duration_ms: 32.695995
+  duration_ms: 24.576239
   type: 'test'
   ...
 # Subtest: independent seeds yield distinct layouts
 ok 54 - independent seeds yield distinct layouts
   ---
-  duration_ms: 10.405249
+  duration_ms: 11.815052
   type: 'test'
   ...
 # Subtest: malformed seeds are rejected
 ok 55 - malformed seeds are rejected
   ---
-  duration_ms: 0.842734
+  duration_ms: 0.995121
   type: 'test'
   ...
 # Subtest: protected opening and mine count hold at every beginner coordinate
 ok 56 - protected opening and mine count hold at every beginner coordinate
   ---
-  duration_ms: 65.503375
+  duration_ms: 156.742249
   type: 'test'
   ...
 # Subtest: generator is deterministic across a 30-seed sample
 ok 57 - generator is deterministic across a 30-seed sample
   ---
-  duration_ms: 100.167378
+  duration_ms: 137.210508
   type: 'test'
   ...
 # Subtest: duplicate mine positions rejected
 ok 58 - duplicate mine positions rejected
   ---
-  duration_ms: 0.586772
+  duration_ms: 0.416334
   type: 'test'
   ...
 # Subtest: flag placement is not completion
 ok 59 - flag placement is not completion
   ---
-  duration_ms: 0.582524
+  duration_ms: 0.461704
   type: 'test'
   ...
 # Subtest: flagged cells cannot be revealed
 ok 60 - flagged cells cannot be revealed
   ---
-  duration_ms: 0.209949
+  duration_ms: 0.20696
   type: 'test'
   ...
 # Subtest: repeated explicit flag is rejected as no change
 ok 61 - repeated explicit flag is rejected as no change
   ---
-  duration_ms: 0.158987
+  duration_ms: 0.112199
   type: 'test'
   ...
 # Subtest: unflag returns a covered cell
 ok 62 - unflag returns a covered cell
   ---
-  duration_ms: 0.272142
+  duration_ms: 0.316173
   type: 'test'
   ...
 # Subtest: zero expansion clears all connected safe cells
 ok 63 - zero expansion clears all connected safe cells
   ---
-  duration_ms: 0.351213
+  duration_ms: 0.405667
   type: 'test'
   ...
 # Subtest: zero expansion respects a flag on a safe cell
 ok 64 - zero expansion respects a flag on a safe cell
   ---
-  duration_ms: 0.223348
+  duration_ms: 0.153872
   type: 'test'
   ...
 # Subtest: correct chord can complete a board
 ok 65 - correct chord can complete a board
   ---
-  duration_ms: 0.226148
+  duration_ms: 0.103866
   type: 'test'
   ...
 # Subtest: unsafe chord explodes even while revealing other safe cells
 ok 66 - unsafe chord explodes even while revealing other safe cells
   ---
-  duration_ms: 0.126623
+  duration_ms: 0.074326
   type: 'test'
   ...
 # Subtest: chord requires matching flag count
 ok 67 - chord requires matching flag count
   ---
-  duration_ms: 0.181927
+  duration_ms: 0.095805
   type: 'test'
   ...
 # Subtest: mine reveal is legal and terminal, not a validation rejection
 ok 68 - mine reveal is legal and terminal, not a validation rejection
   ---
-  duration_ms: 0.097625
+  duration_ms: 0.04654
   type: 'test'
   ...
 # Subtest: terminal boards reject further actions
 ok 69 - terminal boards reject further actions
   ---
-  duration_ms: 0.12706
+  duration_ms: 0.116694
   type: 'test'
   ...
 # Subtest: out of range action is rejected before mutation
 ok 70 - out of range action is rejected before mutation
   ---
-  duration_ms: 0.127123
+  duration_ms: 0.101224
   type: 'test'
   ...
 # Subtest: unknown action type is rejected
 ok 71 - unknown action type is rejected
   ---
-  duration_ms: 0.160973
+  duration_ms: 0.086845
   type: 'test'
   ...
 # Subtest: first coordinate opens both independent boards
 ok 72 - first coordinate opens both independent boards
   ---
-  duration_ms: 10.958764
+  duration_ms: 8.344635
   type: 'test'
   ...
 # Subtest: public match projection contains no seeds, bitmap, or hidden adjacency
 ok 73 - public match projection contains no seeds, bitmap, or hidden adjacency
   ---
-  duration_ms: 4.075279
+  duration_ms: 5.478456
   type: 'test'
   ...
 # Subtest: ready public projection does not contain seeds
 ok 74 - ready public projection does not contain seeds
   ---
-  duration_ms: 1.211326
+  duration_ms: 0.831327
   type: 'test'
   ...
 # Subtest: one explosion does not award the surviving player a win
 ok 75 - one explosion does not award the surviving player a win
   ---
-  duration_ms: 2.67492
+  duration_ms: 2.308875
   type: 'test'
   ...
 # Subtest: two exploded boards draw
 ok 76 - two exploded boards draw
   ---
-  duration_ms: 2.713901
+  duration_ms: 2.135413
   type: 'test'
   ...
 # Subtest: clears in the same interval draw
 ok 77 - clears in the same interval draw
   ---
-  duration_ms: 2.466063
+  duration_ms: 2.770821
   type: 'test'
   ...
 # Subtest: an earlier clear bucket wins
 ok 78 - an earlier clear bucket wins
   ---
-  duration_ms: 2.813914
+  duration_ms: 2.166097
   type: 'test'
   ...
 # Subtest: actions after an unresolved winning interval are rejected
 ok 79 - actions after an unresolved winning interval are rejected
   ---
-  duration_ms: 5.492713
+  duration_ms: 5.234611
   type: 'test'
   ...
 # Subtest: deadline without completion draws
 ok 80 - deadline without completion draws
   ---
-  duration_ms: 4.292914
+  duration_ms: 3.251818
   type: 'test'
   ...
 # Subtest: actions at deadline are not accepted
 ok 81 - actions at deadline are not accepted
   ---
-  duration_ms: 4.055238
+  duration_ms: 9.939342
   type: 'test'
   ...
 # Subtest: non-monotonic time is rejected
 ok 82 - non-monotonic time is rejected
   ---
-  duration_ms: 2.833134
+  duration_ms: 2.328371
   type: 'test'
   ...
 # Subtest: resignation is a human loss
 ok 83 - resignation is a human loss
   ---
-  duration_ms: 2.540699
+  duration_ms: 2.197192
   type: 'test'
   ...
 # Subtest: canonical object key ordering is stable
 ok 84 - canonical object key ordering is stable
   ---
-  duration_ms: 0.150234
+  duration_ms: 0.167273
   type: 'test'
   ...
 # Subtest: HMAC generator matches frozen cross-runtime vectors
 ok 85 - HMAC generator matches frozen cross-runtime vectors
   ---
-  duration_ms: 5.44446
+  duration_ms: 13.481435
   type: 'test'
   ...
-# (node:5147) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2461) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: documented TypeSafe response shape validates
 ok 86 - documented TypeSafe response shape validates
   ---
-  duration_ms: 2.245774
+  duration_ms: 1.795067
   type: 'test'
   ...
 # Subtest: rejects wrong model
 ok 87 - rejects wrong model
   ---
-  duration_ms: 0.538274
+  duration_ms: 0.417438
   type: 'test'
   ...
 # Subtest: rejects missing answer
 ok 88 - rejects missing answer
   ---
-  duration_ms: 0.236752
+  duration_ms: 0.182594
   type: 'test'
   ...
 # Subtest: rejects unknown choice
 ok 89 - rejects unknown choice
   ---
-  duration_ms: 0.232436
+  duration_ms: 0.188882
   type: 'test'
   ...
 # Subtest: rejects negative probability
 ok 90 - rejects negative probability
   ---
-  duration_ms: 0.274599
+  duration_ms: 0.167932
   type: 'test'
   ...
 # Subtest: rejects bad probability sum
 ok 91 - rejects bad probability sum
   ---
-  duration_ms: 0.205722
+  duration_ms: 0.167737
   type: 'test'
   ...
 # Subtest: rejects invalid confidence
 ok 92 - rejects invalid confidence
   ---
-  duration_ms: 0.191435
+  duration_ms: 0.147402
   type: 'test'
   ...
 # Subtest: rejects invalid noul
 ok 93 - rejects invalid noul
   ---
-  duration_ms: 0.244023
+  duration_ms: 0.190717
   type: 'test'
   ...
 # Subtest: rejects score mismatch
 ok 94 - rejects score mismatch
   ---
-  duration_ms: 0.499461
+  duration_ms: 0.444228
   type: 'test'
   ...
 # Subtest: rejects invalid usage
 ok 95 - rejects invalid usage
   ---
-  duration_ms: 0.676836
+  duration_ms: 0.548427
   type: 'test'
   ...
 # Subtest: model risk influences uncertain-cell selection
 ok 96 - model risk influences uncertain-cell selection
   ---
-  duration_ms: 0.735032
+  duration_ms: 0.715711
   type: 'test'
   ...
 # Subtest: remote adapter applies validated typed response
 ok 97 - remote adapter applies validated typed response
   ---
-  duration_ms: 24.284955
+  duration_ms: 14.771455
   type: 'test'
   ...
 # Subtest: missing key is explicitly local, not a fabricated Jev call
 ok 98 - missing key is explicitly local, not a fabricated Jev call
   ---
-  duration_ms: 2.848406
+  duration_ms: 3.044801
   type: 'test'
   ...
 # Subtest: provider authentication failures are not retried
 ok 99 - provider authentication failures are not retried
   ---
-  duration_ms: 2.96226
+  duration_ms: 2.974633
   type: 'test'
   ...
 # Subtest: Retry-After longer than recovery budget is honored without retry
 ok 100 - Retry-After longer than recovery budget is honored without retry
   ---
-  duration_ms: 1.693359
+  duration_ms: 2.64859
   type: 'test'
   ...
 # Subtest: retryable overload gets one bounded retry
 ok 101 - retryable overload gets one bounded retry
   ---
-  duration_ms: 3.190743
+  duration_ms: 2.973338
   type: 'test'
   ...
 # Subtest: malformed response falls back and records failure
 ok 102 - malformed response falls back and records failure
   ---
-  duration_ms: 1.989946
+  duration_ms: 1.929697
   type: 'test'
   ...
 # Subtest: timeout cannot hang the game adapter
 ok 103 - timeout cannot hang the game adapter
   ---
-  duration_ms: 20.880066
+  duration_ms: 25.348047
   type: 'test'
   ...
 # Subtest: provider-rounded distributions validate: tolerances derive from the 0.01 grain, not exact arithmetic
 ok 104 - provider-rounded distributions validate: tolerances derive from the 0.01 grain, not exact arithmetic
   ---
-  duration_ms: 0.842856
+  duration_ms: 1.030214
   type: 'test'
   ...
 # Subtest: rounding tolerance still fails closed on a genuinely inconsistent score
 ok 105 - rounding tolerance still fails closed on a genuinely inconsistent score
   ---
-  duration_ms: 0.325816
+  duration_ms: 0.520483
   type: 'test'
   ...
 # Subtest: an offline snapshot is never titled Jev, even with a key configured and before `offline` is assigned
 ok 106 - an offline snapshot is never titled Jev, even with a key configured and before `offline` is assigned
   ---
-  duration_ms: 1.113091
+  duration_ms: 1.382921
   type: 'test'
   ...
 # Subtest: offline practice with no snapshot yet is local; a configured server match is Jev; no key is local
 ok 107 - offline practice with no snapshot yet is local; a configured server match is Jev; no key is local
   ---
-  duration_ms: 1.54893
+  duration_ms: 2.180282
   type: 'test'
   ...
 # Subtest: the offline view marks itself offline, and game.js re-renders once `offline` is assigned
 ok 108 - the offline view marks itself offline, and game.js re-renders once `offline` is assigned
   ---
-  duration_ms: 2.111965
+  duration_ms: 2.370427
   type: 'test'
   ...
 # Subtest: metric explorer labels hide raw ids for local matches; stored keys are not changed
 ok 109 - metric explorer labels hide raw ids for local matches; stored keys are not changed
   ---
-  duration_ms: 0.403082
+  duration_ms: 0.546795
   type: 'test'
   ...
-# (node:5165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2475) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: a replay sealed before the rename (exported by main@419df6d) still verifies
 ok 110 - a replay sealed before the rename (exported by main@419df6d) still verifies
   ---
-  duration_ms: 19.403281
+  duration_ms: 32.047541
   type: 'test'
   ...
 # Subtest: exports keep the pre-rename replay format; the jevplay-replay name is also accepted; anything else is not
 ok 111 - exports keep the pre-rename replay format; the jevplay-replay name is also accepted; anything else is not
   ---
-  duration_ms: 16.566934
+  duration_ms: 48.246644
   type: 'test'
   ...
 # Subtest: pre-rename leaderboard rows (game_id minesweeper) rank on the same SafeSweep board as new rows
 ok 112 - pre-rename leaderboard rows (game_id minesweeper) rank on the same SafeSweep board as new rows
   ---
-  duration_ms: 9.630353
+  duration_ms: 5.450403
   type: 'test'
   ...
 # Subtest: LEGACY_APP_ORIGINS is parsed and deduplicated; a scheme mismatch or non-origin entry is skipped, never thrown
 ok 113 - LEGACY_APP_ORIGINS is parsed and deduplicated; a scheme mismatch or non-origin entry is skipped, never thrown
   ---
-  duration_ms: 1.239331
+  duration_ms: 0.94733
   type: 'test'
   ...
 # Subtest: D9: non-bare legacy origins are skipped with one structured warning each and never admitted
 ok 114 - D9: non-bare legacy origins are skipped with one structured warning each and never admitted
   ---
-  duration_ms: 33.320712
+  duration_ms: 25.197183
   type: 'test'
   ...
 # Subtest: one malformed or mismatched legacy entry does not take the deployment down
 ok 115 - one malformed or mismatched legacy entry does not take the deployment down
   ---
-  duration_ms: 25.608368
+  duration_ms: 18.067858
   type: 'test'
   ...
 # Subtest: one deployment serves the new host and the pre-rename host, and nothing else
 ok 116 - one deployment serves the new host and the pre-rename host, and nothing else
   ---
-  duration_ms: 13.301472
+  duration_ms: 5.185645
   type: 'test'
   ...
 # Subtest: a player on the pre-rename host stays on it: OAuth redirect_uri and CSRF use the host the request came to
 ok 117 - a player on the pre-rename host stays on it: OAuth redirect_uri and CSRF use the host the request came to
   ---
-  duration_ms: 10.952137
+  duration_ms: 13.144371
   type: 'test'
   ...
 # Subtest: the local SQLite default is data/safesweep.sqlite, falling back to an existing data/minesweeper.sqlite
 ok 118 - the local SQLite default is data/safesweep.sqlite, falling back to an existing data/minesweeper.sqlite
   ---
-  duration_ms: 3.416194
+  duration_ms: 2.133755
   type: 'test'
   ...
-# (node:5172) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2486) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: complete replay reconstructs the winning outcome
 ok 119 - complete replay reconstructs the winning outcome
   ---
-  duration_ms: 19.681833
+  duration_ms: 16.71444
   type: 'test'
   ...
 # Subtest: tampered seed is rejected
 ok 120 - tampered seed is rejected
   ---
-  duration_ms: 4.001442
+  duration_ms: 2.097057
   type: 'test'
   ...
 # Subtest: tampered result is rejected
 ok 121 - tampered result is rejected
   ---
-  duration_ms: 13.616397
+  duration_ms: 10.557467
   type: 'test'
   ...
 # Subtest: tampered action is rejected
 ok 122 - tampered action is rejected
   ---
-  duration_ms: 13.285899
+  duration_ms: 10.845152
   type: 'test'
   ...
 # Subtest: tampered head hash is rejected
 ok 123 - tampered head hash is rejected
   ---
-  duration_ms: 6.108328
+  duration_ms: 12.979693
   type: 'test'
   ...
 # Subtest: tampered event order is rejected
 ok 124 - tampered event order is rejected
   ---
-  duration_ms: 2.135682
+  duration_ms: 1.719975
   type: 'test'
   ...
 # Subtest: tampered engine version is rejected
 ok 125 - tampered engine version is rejected
   ---
-  duration_ms: 0.460323
+  duration_ms: 0.53603
   type: 'test'
   ...
 # Subtest: tampered policy version is rejected
 ok 126 - tampered policy version is rejected
   ---
-  duration_ms: 0.28828
+  duration_ms: 0.311407
   type: 'test'
   ...
 # Subtest: tampered event time is rejected
 ok 127 - tampered event time is rejected
   ---
-  duration_ms: 7.799009
+  duration_ms: 4.951906
   type: 'test'
   ...
 # Subtest: rehashing an illegal action does not bypass rule verification
 ok 128 - rehashing an illegal action does not bypass rule verification
   ---
-  duration_ms: 12.719083
+  duration_ms: 27.849098
   type: 'test'
   ...
 # Subtest: analytics reconcile opening and command reveal counts
 ok 129 - analytics reconcile opening and command reveal counts
   ---
-  duration_ms: 25.818519
+  duration_ms: 28.597937
   type: 'test'
   ...
 # Subtest: post-game heatmaps account for every accepted command
 ok 130 - post-game heatmaps account for every accepted command
   ---
-  duration_ms: 15.178438
+  duration_ms: 20.50331
   type: 'test'
   ...
 # Subtest: race time accounting covers the full match
 ok 131 - race time accounting covers the full match
   ---
-  duration_ms: 20.408968
+  duration_ms: 12.375556
   type: 'test'
   ...
 # Subtest: 3BV and adjacency histograms reconcile safe cells
 ok 132 - 3BV and adjacency histograms reconcile safe cells
   ---
-  duration_ms: 16.10994
+  duration_ms: 16.669774
   type: 'test'
   ...
 # Subtest: empty samples produce null, not fabricated zero performance
 ok 133 - empty samples produce null, not fabricated zero performance
   ---
-  duration_ms: 0.341245
+  duration_ms: 0.451796
   type: 'test'
   ...
 # Subtest: Brier score and calibration bins use safety probabilities correctly
 ok 134 - Brier score and calibration bins use safety probabilities correctly
   ---
-  duration_ms: 0.327802
+  duration_ms: 0.311633
   type: 'test'
   ...
 # Subtest: probability one fits final calibration bin
 ok 135 - probability one fits final calibration bin
   ---
-  duration_ms: 0.09351
+  duration_ms: 0.089466
   type: 'test'
   ...
 # Subtest: quantiles use documented linear interpolation
 ok 136 - quantiles use documented linear interpolation
   ---
-  duration_ms: 0.069126
+  duration_ms: 0.058142
   type: 'test'
   ...
 # Subtest: draws count in the win-rate denominator and break streaks
 ok 137 - draws count in the win-rate denominator and break streaks
   ---
-  duration_ms: 0.400777
+  duration_ms: 0.351456
   type: 'test'
   ...
 # Subtest: CSV neutralizes spreadsheet formulas and escapes quotes
 ok 138 - CSV neutralizes spreadsheet formulas and escapes quotes
   ---
-  duration_ms: 0.382111
+  duration_ms: 0.591244
   type: 'test'
   ...
 # Subtest: unknown provider usage is not assumed free
 ok 139 - unknown provider usage is not assumed free
   ---
-  duration_ms: 17.101077
+  duration_ms: 21.887926
   type: 'test'
   ...
-# (node:5179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2497) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: My record counts every finished match once and gives each rate its denominator
+ok 140 - My record counts every finished match once and gives each rate its denominator
+  ---
+  duration_ms: 364.85373
+  type: 'test'
+  ...
+# Subtest: the per-move figures stop at their reading limit and say how much they covered
+ok 141 - the per-move figures stop at their reading limit and say how much they covered
+  ---
+  duration_ms: 160.104125
+  type: 'test'
+  ...
+# Subtest: an empty history is an honest zero with null rates, not an error
+ok 142 - an empty history is an honest zero with null rates, not an error
+  ---
+  duration_ms: 14.161329
+  type: 'test'
+  ...
+# Subtest: filters narrow the record, and unknown values are refused
+ok 143 - filters narrow the record, and unknown values are refused
+  ---
+  duration_ms: 133.762515
+  type: 'test'
+  ...
+# Subtest: server and channel views need the verified launch, and hold only that server or channel
+ok 144 - server and channel views need the verified launch, and hold only that server or channel
+  ---
+  duration_ms: 108.9004
+  type: 'test'
+  ...
+# Subtest: other players are named only from verified ranked results, and never with an id or a trace
+ok 145 - other players are named only from verified ranked results, and never with an id or a trace
+  ---
+  duration_ms: 285.630951
+  type: 'test'
+  ...
+# Subtest: the log is closed during a match and after the journal is removed
+ok 146 - the log is closed during a match and after the journal is removed
+  ---
+  duration_ms: 33.155363
+  type: 'test'
+  ...
+# Subtest: a turn shows the exact position, candidates, questions and answers, and why the game overruled Jev
+ok 147 - a turn shows the exact position, candidates, questions and answers, and why the game overruled Jev
+  ---
+  duration_ms: 175.108407
+  type: 'test'
+  ...
+# Subtest: a Jagged file is made only about a real Jev answer, a legal better move and a reason
+ok 148 - a Jagged file is made only about a real Jev answer, a legal better move and a reason
+  ---
+  duration_ms: 123.098516
+  type: 'test'
+  ...
+# Subtest: local and fallback moves are never reported as Jev’s
+ok 149 - local and fallback moves are never reported as Jev’s
+  ---
+  duration_ms: 959.046748
+  type: 'test'
+  ...
+# Subtest: nothing private reaches the detail or the Jagged file, even from a record stuffed with it
+ok 150 - nothing private reaches the detail or the Jagged file, even from a record stuffed with it
+  ---
+  duration_ms: 87.605258
+  type: 'test'
+  ...
+# Subtest: records from before a field existed stay readable and say what is missing
+ok 151 - records from before a field existed stay readable and say what is missing
+  ---
+  duration_ms: 135.59641
+  type: 'test'
+  ...
+# Subtest: the wording helpers keep Jev, forced and local moves apart and clean a reason without eating it
+ok 152 - the wording helpers keep Jev, forced and local moves apart and clean a reason without eating it
+  ---
+  duration_ms: 1.445522
+  type: 'test'
+  ...
+# Subtest: a report about a record with no board still answers
+ok 153 - a report about a record with no board still answers
+  ---
+  duration_ms: 0.293435
+  type: 'test'
+  ...
+# (node:2508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Play and Reports are separate views, and the running match is untouched by a visit to Reports
+not ok 154 - Play and Reports are separate views, and the running match is untouched by a visit to Reports
+  ---
+  duration_ms: 2649.461807
+  type: 'test'
+  location: '/home/claude/jev-minesweeper/tests/reports-page.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: 'Timed out waiting for the next move; notice: Clear every safe cell. Hidden layouts and official timing remain server-side.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.until (file:///home/claude/jev-minesweeper/tests/page.js:98:163)
+    async TestContext.<anonymous> (file:///home/claude/jev-minesweeper/tests/reports-page.test.js:17:23)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a visit that opens on \#reports still starts the game behind it, once
+ok 155 - a visit that opens on \#reports still starts the game behind it, once
+  ---
+  duration_ms: 440.930483
+  type: 'test'
+  ...
+# Subtest: a finished match can be followed from the overview to the Jev log, and a Jev decision to a Jagged file
+ok 156 - a finished match can be followed from the overview to the Jev log, and a Jev decision to a Jagged file
+  ---
+  duration_ms: 790.963706
+  type: 'test'
+  ...
+# Subtest: a Discord view without a verified launch explains itself, and local moves offer no Jagged report
+ok 157 - a Discord view without a verified launch explains itself, and local moves offer no Jagged report
+  ---
+  duration_ms: 588.898858
+  type: 'test'
+  ...
+# Subtest: the reports still answer in words when the server is away
+ok 158 - the reports still answer in words when the server is away
+  ---
+  duration_ms: 189.927091
+  type: 'test'
+  ...
+# (node:2519) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: opponent moves are applied at their scheduled instants however late the poll arrives
-ok 140 - opponent moves are applied at their scheduled instants however late the poll arrives
+ok 159 - opponent moves are applied at their scheduled instants however late the poll arrives
   ---
-  duration_ms: 97.786567
+  duration_ms: 103.423506
   type: 'test'
   ...
 # Subtest: steady polling keeps the one-second schedule and stays free of scheduling misses
-ok 141 - steady polling keeps the one-second schedule and stays free of scheduling misses
+ok 160 - steady polling keeps the one-second schedule and stays free of scheduling misses
   ---
-  duration_ms: 114.352315
+  duration_ms: 157.601856
   type: 'test'
   ...
 # Subtest: an idle match is abandoned lazily, stamped 30 s after the last owner contact
-ok 142 - an idle match is abandoned lazily, stamped 30 s after the last owner contact
+ok 161 - an idle match is abandoned lazily, stamped 30 s after the last owner contact
   ---
-  duration_ms: 17.240433
+  duration_ms: 19.342642
   type: 'test'
   ...
 # Subtest: a ready board expires lazily and does not block the next game
-ok 143 - a ready board expires lazily and does not block the next game
+ok 162 - a ready board expires lazily and does not block the next game
   ---
-  duration_ms: 11.461693
+  duration_ms: 13.995529
   type: 'test'
   ...
 # Subtest: a live match blocks a second game, but an abandoned one settles and frees the slot
-ok 144 - a live match blocks a second game, but an abandoned one settles and frees the slot
+ok 163 - a live match blocks a second game, but an abandoned one settles and frees the slot
   ---
-  duration_ms: 26.990078
+  duration_ms: 34.557589
   type: 'test'
   ...
 # Subtest: verification is bounded and resumable: a long match needs several steps and then verifies
-ok 145 - verification is bounded and resumable: a long match needs several steps and then verifies
+ok 164 - verification is bounded and resumable: a long match needs several steps and then verifies
   ---
-  duration_ms: 262.318744
+  duration_ms: 270.342571
   type: 'test'
   ...
 # Subtest: a tampered journal is rejected and cannot become eligible
-ok 146 - a tampered journal is rejected and cannot become eligible
+ok 165 - a tampered journal is rejected and cannot become eligible
   ---
-  duration_ms: 41.51777
+  duration_ms: 44.815663
   type: 'test'
   ...
 # Subtest: two consecutive failed attempts degrade to the cheapest solver budget, flagged and never ranked, and still verify
-ok 147 - two consecutive failed attempts degrade to the cheapest solver budget, flagged and never ranked, and still verify
+ok 166 - two consecutive failed attempts degrade to the cheapest solver budget, flagged and never ranked, and still verify
   ---
-  duration_ms: 17.240742
+  duration_ms: 29.122035
   type: 'test'
   ...
 # Subtest: a stale queued decision is discarded, unranks the match and is never applied
-ok 148 - a stale queued decision is discarded, unranks the match and is never applied
+ok 167 - a stale queued decision is discarded, unranks the match and is never applied
   ---
-  duration_ms: 18.620479
+  duration_ms: 17.210873
   type: 'test'
   ...
 # Subtest: the model is only ever sent the opponent's public observation and finite candidates
-ok 149 - the model is only ever sent the opponent's public observation and finite candidates
+ok 168 - the model is only ever sent the opponent's public observation and finite candidates
   ---
-  duration_ms: 22.560845
+  duration_ms: 41.600511
   type: 'test'
   ...
 # Subtest: quota reservation: the per-day provider ceiling is reserved up front, then falls back visibly, never as jev
-ok 150 - quota reservation: the per-day provider ceiling is reserved up front, then falls back visibly, never as jev
+ok 169 - quota reservation: the per-day provider ceiling is reserved up front, then falls back visibly, never as jev
   ---
-  duration_ms: 45.898258
+  duration_ms: 40.09516
   type: 'test'
   ...
 # Subtest: a provider failure is a labelled fallback and the match is unranked
-ok 151 - a provider failure is a labelled fallback and the match is unranked
+ok 170 - a provider failure is a labelled fallback and the match is unranked
   ---
-  duration_ms: 782.174791
+  duration_ms: 801.966498
   type: 'test'
   ...
 # Subtest: only a verified, fully live, signed-in match can rank and reach the leaderboard
-ok 152 - only a verified, fully live, signed-in match can rank and reach the leaderboard
+ok 171 - only a verified, fully live, signed-in match can rank and reach the leaderboard
   ---
-  duration_ms: 684.914946
+  duration_ms: 674.121871
   type: 'test'
   ...
 # Subtest: housekeeping runs lazily from requests, one small job at a time
-ok 153 - housekeeping runs lazily from requests, one small job at a time
+ok 172 - housekeeping runs lazily from requests, one small job at a time
   ---
-  duration_ms: 19.715614
+  duration_ms: 21.372973
   type: 'test'
   ...
 # {"event":"configuration_error","message":"APP_ORIGIN is required"}
 # {"event":"configuration_error","message":"RATE_LIMIT_SALT is required outside local development"}
 # Subtest: capacity and quota ceilings answer 429 instead of exhausting the free plan
-ok 154 - capacity and quota ceilings answer 429 instead of exhausting the free plan
+ok 173 - capacity and quota ceilings answer 429 instead of exhausting the free plan
   ---
-  duration_ms: 21.650856
+  duration_ms: 22.898162
   type: 'test'
   ...
 # Subtest: a missing configuration is reported instead of serving a half-working Worker
-ok 155 - a missing configuration is reported instead of serving a half-working Worker
+ok 174 - a missing configuration is reported instead of serving a half-working Worker
   ---
-  duration_ms: 1.532288
+  duration_ms: 1.397011
   type: 'test'
   ...
 # Subtest: a database failure during verification is retried, not mistaken for a bad journal
-ok 156 - a database failure during verification is retried, not mistaken for a bad journal
+ok 175 - a database failure during verification is retried, not mistaken for a bad journal
   ---
-  duration_ms: 35.346517
+  duration_ms: 43.67402
   type: 'test'
   ...
 # Subtest: a database failure while computing a decision does not unrank the match
-ok 157 - a database failure while computing a decision does not unrank the match
+ok 176 - a database failure while computing a decision does not unrank the match
   ---
-  duration_ms: 14.565354
+  duration_ms: 13.658244
   type: 'test'
   ...
-# (node:5194) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2534) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: constant-time token comparison preserves equality semantics
-ok 158 - constant-time token comparison preserves equality semantics
+ok 177 - constant-time token comparison preserves equality semantics
   ---
-  duration_ms: 2.970069
+  duration_ms: 2.261084
   type: 'test'
   ...
 # Subtest: secure tokens are 256-bit opaque strings
-ok 159 - secure tokens are 256-bit opaque strings
+ok 178 - secure tokens are 256-bit opaque strings
   ---
-  duration_ms: 8.8711
+  duration_ms: 8.168714
   type: 'test'
   ...
 # Subtest: session tokens are stored hashed, not raw
-ok 160 - session tokens are stored hashed, not raw
+ok 179 - session tokens are stored hashed, not raw
   ---
-  duration_ms: 4.539916
+  duration_ms: 4.76819
   type: 'test'
   ...
 # Subtest: expired session is not accepted
-ok 161 - expired session is not accepted
+ok 180 - expired session is not accepted
   ---
-  duration_ms: 55.696223
+  duration_ms: 64.267629
   type: 'test'
   ...
 # Subtest: idle sessions expire before their absolute lifetime
-ok 162 - idle sessions expire before their absolute lifetime
+ok 181 - idle sessions expire before their absolute lifetime
   ---
-  duration_ms: 5.026755
+  duration_ms: 4.351454
   type: 'test'
   ...
 # Subtest: a valid cookie resolves its session and a forged one does not
-ok 163 - a valid cookie resolves its session and a forged one does not
+ok 182 - a valid cookie resolves its session and a forged one does not
   ---
-  duration_ms: 5.727746
+  duration_ms: 4.557922
   type: 'test'
   ...
 # Subtest: CSRF requires both a matching origin and matching synchronizer token
-ok 164 - CSRF requires both a matching origin and matching synchronizer token
+ok 183 - CSRF requires both a matching origin and matching synchronizer token
   ---
-  duration_ms: 1.58182
+  duration_ms: 2.509107
   type: 'test'
   ...
 # Subtest: OAuth requests only identify scope and stores one-time state hash
-ok 165 - OAuth requests only identify scope and stores one-time state hash
+ok 184 - OAuth requests only identify scope and stores one-time state hash
   ---
-  duration_ms: 7.267273
+  duration_ms: 3.788693
   type: 'test'
   ...
 # Subtest: OAuth state mismatch is rejected before token exchange
-ok 166 - OAuth state mismatch is rejected before token exchange
+ok 185 - OAuth state mismatch is rejected before token exchange
   ---
-  duration_ms: 3.633849
+  duration_ms: 3.024777
   type: 'test'
   ...
 # Subtest: OAuth callback rotates session and persists no OAuth tokens
-ok 167 - OAuth callback rotates session and persists no OAuth tokens
+ok 186 - OAuth callback rotates session and persists no OAuth tokens
   ---
-  duration_ms: 8.414765
+  duration_ms: 7.69159
   type: 'test'
   ...
 # Subtest: production cookies are host-only, secure and prefixed
-ok 168 - production cookies are host-only, secure and prefixed
+ok 187 - production cookies are host-only, secure and prefixed
   ---
-  duration_ms: 3.177409
+  duration_ms: 2.506912
   type: 'test'
   ...
 # Subtest: production refuses to start without its secret or over http
-ok 169 - production refuses to start without its secret or over http
+ok 188 - production refuses to start without its secret or over http
   ---
-  duration_ms: 0.466842
+  duration_ms: 0.398324
   type: 'test'
   ...
 # Subtest: Discord signatures validate only the exact timestamp and raw body (Web Crypto Ed25519)
-ok 170 - Discord signatures validate only the exact timestamp and raw body (Web Crypto Ed25519)
+ok 189 - Discord signatures validate only the exact timestamp and raw body (Web Crypto Ed25519)
   ---
-  duration_ms: 11.695595
+  duration_ms: 7.921874
   type: 'test'
   ...
 # Subtest: stale Discord signature is rejected
-ok 171 - stale Discord signature is rejected
+ok 190 - stale Discord signature is rejected
   ---
-  duration_ms: 0.57785
+  duration_ms: 0.934409
   type: 'test'
   ...
 # Subtest: Discord signed ping returns type one
-ok 172 - Discord signed ping returns type one
+ok 191 - Discord signed ping returns type one
   ---
-  duration_ms: 4.914871
+  duration_ms: 4.931539
   type: 'test'
   ...
 # Subtest: an unsigned or forged interaction is refused
-ok 173 - an unsigned or forged interaction is refused
+ok 192 - an unsigned or forged interaction is refused
   ---
-  duration_ms: 3.598644
+  duration_ms: 2.694541
   type: 'test'
   ...
 # Subtest: guild interaction creates user-bound one-time launch ticket
-ok 174 - guild interaction creates user-bound one-time launch ticket
+ok 193 - guild interaction creates user-bound one-time launch ticket
   ---
-  duration_ms: 7.062317
+  duration_ms: 10.109459
   type: 'test'
   ...
 # Subtest: forged community scope cannot be authorized by query parameters
-ok 175 - forged community scope cannot be authorized by query parameters
+ok 194 - forged community scope cannot be authorized by query parameters
   ---
-  duration_ms: 0.397462
+  duration_ms: 0.400282
   type: 'test'
   ...
 # Subtest: expired launch-context grant is rejected
-ok 176 - expired launch-context grant is rejected
+ok 195 - expired launch-context grant is rejected
   ---
-  duration_ms: 0.187536
+  duration_ms: 0.192362
   type: 'test'
   ...
 # Subtest: bounded limiter respects a fixed window
-ok 177 - bounded limiter respects a fixed window
+ok 196 - bounded limiter respects a fixed window
   ---
-  duration_ms: 0.177822
+  duration_ms: 0.277491
   type: 'test'
   ...
 # Subtest: a D1 batch is atomic: a failing statement rolls back the whole batch
-ok 178 - a D1 batch is atomic: a failing statement rolls back the whole batch
+ok 197 - a D1 batch is atomic: a failing statement rolls back the whole batch
   ---
-  duration_ms: 1.241833
+  duration_ms: 2.405413
   type: 'test'
   ...
 # Subtest: durable quotas cap a window atomically and refund unused units
-ok 179 - durable quotas cap a window atomically and refund unused units
+ok 198 - durable quotas cap a window atomically and refund unused units
   ---
-  duration_ms: 1.369515
+  duration_ms: 1.942434
   type: 'test'
   ...
 # Subtest: the D1 wrapper rejects undefined bindings like D1 does and reports RETURNING rows
-ok 180 - the D1 wrapper rejects undefined bindings like D1 does and reports RETURNING rows
+ok 199 - the D1 wrapper rejects undefined bindings like D1 does and reports RETURNING rows
   ---
-  duration_ms: 1.354199
+  duration_ms: 1.341377
   type: 'test'
   ...
-# (node:5209) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2541) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: binomial coefficient handles edge cases
-ok 181 - binomial coefficient handles edge cases
+ok 200 - binomial coefficient handles edge cases
   ---
-  duration_ms: 1.093205
+  duration_ms: 1.164808
   type: 'test'
   ...
 # Subtest: flags are annotations, not assumed mines
-ok 182 - flags are annotations, not assumed mines
+ok 201 - flags are annotations, not assumed mines
   ---
-  duration_ms: 2.839076
+  duration_ms: 2.750534
   type: 'test'
   ...
 # Subtest: unconstrained exact probability uses global mine count
-ok 183 - unconstrained exact probability uses global mine count
+ok 202 - unconstrained exact probability uses global mine count
   ---
-  duration_ms: 0.432648
+  duration_ms: 0.427491
   type: 'test'
   ...
 # Subtest: global combinatorial weighting distinguishes frontier and off-frontier risks
-ok 184 - global combinatorial weighting distinguishes frontier and off-frontier risks
+ok 203 - global combinatorial weighting distinguishes frontier and off-frontier risks
   ---
-  duration_ms: 0.737947
+  duration_ms: 0.808022
   type: 'test'
   ...
 # Subtest: partial enumeration never reports exactness
-ok 185 - partial enumeration never reports exactness
+ok 204 - partial enumeration never reports exactness
   ---
-  duration_ms: 0.435963
+  duration_ms: 0.404464
   type: 'test'
   ...
 # Subtest: easy and normal have no exhaustive enumeration
-ok 186 - easy and normal have no exhaustive enumeration
+ok 205 - easy and normal have no exhaustive enumeration
   ---
-  duration_ms: 0.402469
+  duration_ms: 0.209583
   type: 'test'
   ...
 # Subtest: equivalent observations yield identical candidate surfaces
-ok 187 - equivalent observations yield identical candidate surfaces
+ok 206 - equivalent observations yield identical candidate surfaces
   ---
-  duration_ms: 2.518676
+  duration_ms: 2.754046
   type: 'test'
   ...
 # Subtest: candidate caps hold at every difficulty
-ok 188 - candidate caps hold at every difficulty
+ok 207 - candidate caps hold at every difficulty
   ---
-  duration_ms: 4.030369
+  duration_ms: 1.807893
   type: 'test'
   ...
 # Subtest: Jev payload is bounded and omits private fields
-ok 189 - Jev payload is bounded and omits private fields
+ok 208 - Jev payload is bounded and omits private fields
   ---
-  duration_ms: 25.297607
+  duration_ms: 20.796493
   type: 'test'
   ...
 # Subtest: proven-safe deductions agree with hidden truth over 100 seeded boards
-ok 190 - proven-safe deductions agree with hidden truth over 100 seeded boards
+ok 209 - proven-safe deductions agree with hidden truth over 100 seeded boards
   ---
-  duration_ms: 339.29068
+  duration_ms: 456.886409
   type: 'test'
   ...
 # Subtest: terminal board has no candidates
-ok 191 - terminal board has no candidates
+ok 210 - terminal board has no candidates
   ---
-  duration_ms: 0.629306
+  duration_ms: 0.79205
   type: 'test'
   ...
 # Subtest: exact risk agrees with independent exhaustive truth enumeration on small boards
-ok 192 - exact risk agrees with independent exhaustive truth enumeration on small boards
+ok 211 - exact risk agrees with independent exhaustive truth enumeration on small boards
   ---
-  duration_ms: 13.167139
+  duration_ms: 15.600389
   type: 'test'
   ...
-# (node:5216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2552) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: a clean guest gets a board on entry and the first click is the first move
-ok 193 - a clean guest gets a board on entry and the first click is the first move
+ok 212 - a clean guest gets a board on entry and the first click is the first move
   ---
-  duration_ms: 391.764831
+  duration_ms: 512.959192
   type: 'test'
   ...
 # Subtest: a square clicked while the page is still connecting becomes the opening, in one session and one match
-ok 194 - a square clicked while the page is still connecting becomes the opening, in one session and one match
+ok 213 - a square clicked while the page is still connecting becomes the opening, in one session and one match
   ---
-  duration_ms: 188.454642
+  duration_ms: 334.791356
   type: 'test'
   ...
 # Subtest: a reload rejoins the running match instead of resigning it or opening another
-ok 195 - a reload rejoins the running match instead of resigning it or opening another
+ok 214 - a reload rejoins the running match instead of resigning it or opening another
   ---
-  duration_ms: 340.799952
+  duration_ms: 622.453365
   type: 'test'
   ...
 # Subtest: a page left open past the ready expiry still opens on the first click, even after its session idled out
-ok 196 - a page left open past the ready expiry still opens on the first click, even after its session idled out
+ok 215 - a page left open past the ready expiry still opens on the first click, even after its session idled out
   ---
-  duration_ms: 749.295788
+  duration_ms: 969.172346
   type: 'test'
   ...
 # Subtest: a signed-in player starts in practice; ranked starts only when chosen
-ok 197 - a signed-in player starts in practice; ranked starts only when chosen
+ok 216 - a signed-in player starts in practice; ranked starts only when chosen
   ---
-  duration_ms: 339.315453
+  duration_ms: 380.545989
   type: 'test'
   ...
 # Subtest: a guest who followed a Discord launch link can play now and keeps the ticket for after sign-in
-ok 198 - a guest who followed a Discord launch link can play now and keeps the ticket for after sign-in
+ok 217 - a guest who followed a Discord launch link can play now and keeps the ticket for after sign-in
   ---
-  duration_ms: 444.345753
+  duration_ms: 513.246166
   type: 'test'
   ...
 # Subtest: a dead launch link does not block play
-ok 199 - a dead launch link does not block play
+ok 218 - a dead launch link does not block play
   ---
-  duration_ms: 202.835243
+  duration_ms: 376.310055
   type: 'test'
   ...
 # Subtest: when the server is full or away the page starts labelled offline practice
-ok 200 - when the server is full or away the page starts labelled offline practice
+ok 219 - when the server is full or away the page starts labelled offline practice
   ---
-  duration_ms: 1026.554421
+  duration_ms: 1423.170598
   type: 'test'
   ...
 # Subtest: a create whose answer was lost is resumed, and an unsettled one is not papered over with a new game
-ok 201 - a create whose answer was lost is resumed, and an unsettled one is not papered over with a new game
+ok 220 - a create whose answer was lost is resumed, and an unsettled one is not papered over with a new game
   ---
-  duration_ms: 378.30124
+  duration_ms: 484.900213
   type: 'test'
   ...
 # Subtest: Discord never answering the Activity handshake does not hold up the first board, and a late answer changes nothing
-ok 202 - Discord never answering the Activity handshake does not hold up the first board, and a late answer changes nothing
+ok 221 - Discord never answering the Activity handshake does not hold up the first board, and a late answer changes nothing
   ---
-  duration_ms: 351.022684
+  duration_ms: 422.830462
   type: 'test'
   ...
-# (node:5231) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:2567) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 # (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: the Worker bundle reaches only server/ and public/shared/ files and no node: or package import
-ok 203 - the Worker bundle reaches only server/ and public/shared/ files and no node: or package import
+ok 222 - the Worker bundle reaches only server/ and public/shared/ files and no node: or package import
   ---
-  duration_ms: 3.300337
+  duration_ms: 2.563723
   type: 'test'
   ...
 # Subtest: the bundled code uses no Node-only globals
-ok 204 - the bundled code uses no Node-only globals
+ok 223 - the bundled code uses no Node-only globals
   ---
-  duration_ms: 4.23438
+  duration_ms: 4.752996
   type: 'test'
   ...
 # Subtest: nothing served to the browser is server-side: public/ has no secrets, schema or server code
-ok 205 - nothing served to the browser is server-side: public/ has no secrets, schema or server code
+ok 224 - nothing served to the browser is server-side: public/ has no secrets, schema or server code
   ---
-  duration_ms: 1.551986
+  duration_ms: 3.117834
   type: 'test'
   ...
 # Subtest: wrangler.jsonc keeps the Free-plan shape: no cron, no cpu limit, the recorded D1 id, worker-first only for the API and the document
-ok 206 - wrangler.jsonc keeps the Free-plan shape: no cron, no cpu limit, the recorded D1 id, worker-first only for the API and the document
+ok 225 - wrangler.jsonc keeps the Free-plan shape: no cron, no cpu limit, the recorded D1 id, worker-first only for the API and the document
   ---
-  duration_ms: 0.856273
+  duration_ms: 2.173805
   type: 'test'
   ...
 # Subtest: the migration is the schema the code runs on and applies cleanly, once
-ok 207 - the migration is the schema the code runs on and applies cleanly, once
+ok 226 - the migration is the schema the code runs on and applies cleanly, once
   ---
-  duration_ms: 4.768614
+  duration_ms: 4.230175
   type: 'test'
   ...
-1..207
-# tests 207
+1..226
+# tests 226
 # suites 0
-# pass 207
-# fail 0
+# pass 225
+# fail 1
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 6249.81087
+# duration_ms 10788.214176

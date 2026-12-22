@@ -136,8 +136,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 14352,
-      "sha256": "67961fc7a774b551de2fb1fa537a831665532c9cd4640c9dd19a9a0c9790b80a"
+      "bytes": 15711,
+      "sha256": "f1931f7ded1e5baed44cb5d21411288df8b1a944ad58094c5542167ccba33d77"
     },
     {
       "path": "START-HERE.md",
@@ -196,13 +196,13 @@
     },
     {
       "path": "docs/ANALYTICS.md",
-      "bytes": 19562,
-      "sha256": "99536c22f09410a86dbc5081c8190eaf4fd32de7b9c557b63c524c532128e86a"
+      "bytes": 22180,
+      "sha256": "3260bac2a3588612d630fd193b7eb8b30a4cb54758d7fbff4b890f5913f540be"
     },
     {
       "path": "docs/API.md",
-      "bytes": 6887,
-      "sha256": "2a64951a1b08015ddf1745ea58112ea6a4c006297a6a803615e582a47a3144cf"
+      "bytes": 8639,
+      "sha256": "4f8ea9da3b43b0e37c7eb184075a91cabd78f02e77db61fbcc56ecd52d97c262"
     },
     {
       "path": "docs/ARCHITECTURE.md",
@@ -216,8 +216,8 @@
     },
     {
       "path": "docs/SECURITY.md",
-      "bytes": 5670,
-      "sha256": "368760b21ddd3c224df1b10dea02763f18d9b741d614877fbaaffa63d5736375"
+      "bytes": 6866,
+      "sha256": "a04604c67f73d8ec9652b2ec4746454ca6995d999db9d18f6cd0a3545a888f83"
     },
     {
       "path": "docs/SOURCES.md",
@@ -226,8 +226,8 @@
     },
     {
       "path": "docs/TESTING.md",
-      "bytes": 7883,
-      "sha256": "c5131661e152981a49045ee091f06ba830d52214b0da1411507879a38c435513"
+      "bytes": 8428,
+      "sha256": "722318f1190e602eb1d82173c96c702e843887273fc5590ae02965efbd869eeb"
     },
     {
       "path": "docs/analytics-field-catalog.json",
@@ -351,13 +351,13 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 40218,
-      "sha256": "9be83d11faab83ee186896b4bdd828845da8a307fff9c853f4e4fbdaa32300da"
+      "bytes": 41777,
+      "sha256": "5bd442d47ff9b443995e7be3d6acb878e86fda83d191c7f44972bbc048e7f49a"
     },
     {
       "path": "public/index.html",
-      "bytes": 20093,
-      "sha256": "b1301de4c91377eba291ba0d126ed65529eb929718c299498818071800397e52"
+      "bytes": 25106,
+      "sha256": "362f66c2e10319c86d0d060d69e77d67ecef8197089cad0a3223d2792b5b6f02"
     },
     {
       "path": "public/offline.js",
@@ -368,6 +368,16 @@
       "path": "public/opponent.js",
       "bytes": 1597,
       "sha256": "2eba93f786f92a3d73a5d25ada77c41f203108d5c17684c1dfaf7d8019ea4867"
+    },
+    {
+      "path": "public/reports.css",
+      "bytes": 6570,
+      "sha256": "eef20f297ddcf808e0e82b2e2fbee3cecf09e811cdef62f609949fcbc62e3f68"
+    },
+    {
+      "path": "public/reports.js",
+      "bytes": 28297,
+      "sha256": "233803e7bec52e8e5628c2e10cbbe76ff0c2ebdd09f75a3fca15e1e382ad2368"
     },
     {
       "path": "public/shared/analytics.js",
@@ -383,6 +393,11 @@
       "path": "public/shared/engine.js",
       "bytes": 12175,
       "sha256": "7ac2fa7b6bdbc6ed401548aa2505d8a63f41226ba4ab686f3e090425aa246aa4"
+    },
+    {
+      "path": "public/shared/jevlog.js",
+      "bytes": 20849,
+      "sha256": "290991946d075c5ff7076827ea3699a95aa45f56dc75717af8d6017bd8fdb814"
     },
     {
       "path": "public/shared/replay.js",
@@ -551,8 +566,8 @@
     },
     {
       "path": "reports/tests.tap",
-      "bytes": 41462,
-      "sha256": "75104059bcac3a95ce5e73df3a743563947d0f8f94e6750d0355664803df2f17"
+      "bytes": 46794,
+      "sha256": "d5275e28ea3c67b205b0f332680f1939bff8ec260df64b9205df1d73db205402"
     },
     {
       "path": "scripts/backup.js",
@@ -625,14 +640,19 @@
       "sha256": "4feaf93c73c617cbfb66f80aa430e108eeb7b0c6a062498bf6a7aaa695f714dd"
     },
     {
+      "path": "server/reporting.js",
+      "bytes": 24554,
+      "sha256": "26e07579ba47fcca766607c41ccd08b81b633695aa8bc2d6fd217bef5116fbf7"
+    },
+    {
       "path": "server/security.js",
       "bytes": 8458,
       "sha256": "9c584f5c9ab03dd9189654be4876ab33682325b66930bcada1d18b929065357f"
     },
     {
       "path": "server/worker.js",
-      "bytes": 20388,
-      "sha256": "8f9d100ce9bdb7429a06a6a4e83aa153dbbf3e08d1a93b92ad34c4e95fbaa300"
+      "bytes": 21652,
+      "sha256": "b23e82e078e0b937384b00f90bd064df91a3b62fcc3df2b84b6f4af406fc83d3"
     },
     {
       "path": "tests/activity.test.js",
@@ -646,8 +666,8 @@
     },
     {
       "path": "tests/browser_smoke.py",
-      "bytes": 10747,
-      "sha256": "5154ba686bd2dbc1c86f55d96eea678b4f6aff4c1b7e14a855182b491775a193"
+      "bytes": 11845,
+      "sha256": "65460103f22cf58646c802975d08e235b81ecbb64d9618d8656ab7d1c16052fe"
     },
     {
       "path": "tests/decision-journal.test.js",
@@ -686,8 +706,8 @@
     },
     {
       "path": "tests/page.js",
-      "bytes": 10456,
-      "sha256": "a982a04c44743134676295478396ff60fa5e7b37627e4bba6b640a091c51716a"
+      "bytes": 10677,
+      "sha256": "6a787d2755d7d04334f100b027d305fc54a0060fb66b4d3f01bce95715307e43"
     },
     {
       "path": "tests/rename.test.js",
@@ -698,6 +718,16 @@
       "path": "tests/replay-analytics.test.js",
       "bytes": 3933,
       "sha256": "69801b2a47a362bb6bc15b25f49bda5d55127f15a5dcf98d1b0f00eee1d428a9"
+    },
+    {
+      "path": "tests/reporting.test.js",
+      "bytes": 20939,
+      "sha256": "9c96f8c82e94fb8dc9109ab1bfb9c2ea935922e72f4cbcf78ac86a5c12b5cc35"
+    },
+    {
+      "path": "tests/reports-page.test.js",
+      "bytes": 8165,
+      "sha256": "966f367d075fd1f31c68773b666d4ac2ccbef59e0550bef2dd08a749ca74971d"
     },
     {
       "path": "tests/scheduler.test.js",
@@ -739,9 +769,9 @@
     "font files"
   ],
   "validation": {
-    "nodeTests": 207,
-    "passed": 207,
-    "failed": 0,
+    "nodeTests": 226,
+    "passed": 225,
+    "failed": 1,
     "browserWorkflows": 5,
     "browserMode": "not re-run for the Cloudflare Workers port (see docs/TESTING.md)",
     "localBenchmarkRuns": 500,

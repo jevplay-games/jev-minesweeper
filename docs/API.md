@@ -70,6 +70,21 @@ Analytics JSON, the action CSV and the timeline CSV are not server routes any mo
 
 Profile query values: `preset`, `difficulty`, `period=all|week`, `mode=all|ranked|practice`, and returned numeric cursor. CSV uses formula-safe string escaping.
 
+## Reports
+
+Read-only, at most 60 requests a minute per player. `scope=me|world|server|channel` (default `me`). `server` and `channel` need the signed-in session's verified launch context and answer 403 without it. Shared filters: `period=all|day|week|month|quarter` (rolling), `preset`, `difficulty`, `opponent=all|jev|fallback|local`, `mode=all|ranked|practice`, `outcome=all|win|loss|draw|void`, and a numeric `cursor`. An unknown value is a 422.
+
+| Method/path | Response / restrictions |
+|---|---|
+| GET `/api/reports/overview` | Totals, rates with counts and 95% ranges, clear-time spread, groups, days, endings, and decision figures with `jev.matchesRead`. Shared scopes may be up to a minute old. `player=<ref>` narrows to one named player |
+| GET `/api/reports/players` | Players with verified ranked results: name, counts and a `ref`. No Discord id |
+| GET `/api/reports/matches` | `me`: own matches with ids. Other scopes: verified ranked results with names; an `id` only on the caller's own rows. `sort=newest|oldest|fastest|longest` |
+| GET `/api/reports/log` | Owner only, finished matches only. `match`, `source=all|jev|forced|local|fallback`, `issue=all|override|mine_hit|low_confidence|retry|error` |
+| GET `/api/reports/log/:matchId/:seq` | One opponent decision in full. 404 for anyone else's match, 409 while it runs, 410 once its journal is removed |
+| POST `/api/reports/log/:matchId/:seq/evidence` | CSRF. `{expectedMove, reason, about}`, where `about` is `choice` or `safety_forecast`. Returns the Jagged file; stores and sends nothing. 409 when Jev did not decide the move |
+
+`ref` is the id of one of that player's ranked matches. It addresses them in these two reports and opens nothing: every match route checks ownership.
+
 ## Standings
 
 `GET /api/leaderboard?scope=world&preset=beginner&difficulty=normal&period=all`
