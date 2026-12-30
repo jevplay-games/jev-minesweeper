@@ -1,0 +1,86 @@
+{
+ "config_sha256": "49c38d02734507c6293afc1c3f4fec704969d03c9bd1df4b1661dd924e1b857a",
+ "fingerprint": "9f6c578f4bbd9a04df93d9804d3dc38993cc6305ca156a3f31902815f00809bd",
+ "inputs": {
+  "description": "SafeSweep: play Jev in two-board Minesweeper races: deterministic replays, verified leaderboards and replay analytics.",
+  "icon_sha256": null,
+  "language": "JavaScript",
+  "license": "MIT",
+  "override_sha256": "b7bfcad3b97759d784ecea468fa9c0cd1c4927cd244a18ec7c478e8825954d8a",
+  "owner": "jevplay-games",
+  "repo": "jev-minesweeper",
+  "topics": [
+   "browser-game",
+   "cloudflare-workers",
+   "javascript",
+   "jev",
+   "minesweeper",
+   "typesafe"
+  ],
+  "type": "game",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 86047,
+   "chips": [
+    {
+     "box": [
+      520,
+      243.0,
+      154.0,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "Minesweeper"
+    },
+    {
+     "box": [
+      686.0,
+      243.0,
+      139.8,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Node 22.16+"
+    },
+    {
+     "box": [
+      837.8,
+      243.0,
+      138.5,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Two boards"
+    },
+    {
+     "box": [
+      988.3,
+      243.0,
+      167.9,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Replay verified"
+    }
+   ],
+   "fingerprint": "9f6c578f4bbd9a04df93d9804d3dc38993cc6305ca156a3f31902815f00809bd",
+   "icon_source": "family-wordmark",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1380948395,
+   "scale": 2,
+   "sha256": "effb28f354932bba721e5edfee63979c32b97027181a2f800144a76d8e59b111"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
