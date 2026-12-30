@@ -1,0 +1,3 @@
+chips:
+  key: ["Minesweeper"]
+  attrs: ["Node 22.16+", "Two boards", "Replay verified"]

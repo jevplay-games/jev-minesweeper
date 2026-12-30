@@ -1,3 +1,13 @@
+<!-- showcase:banner:start -->
+<p align="center">
+  <img src="docs/images/banner.png" alt="jev-minesweeper by jevplay.games" width="100%">
+</p>
+<!-- showcase:banner:end -->
+
+<!-- showcase:nav:start -->
+**jevplay.games** · [All repositories](https://github.com/jevplay-games) · [Docs](docs/) · [Contributing](https://github.com/jevplay-games/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/jevplay-games/.github/blob/main/SECURITY.md)
+<!-- showcase:nav:end -->
+
 <p align="center"><img src="assets/banner.png" alt="Flat pink and ink pixel-window banner for SafeSweep showing two minefield windows racing side by side, a safe-probability panel and the Jev robot" width="100%"></p>
 
 <div align="center">
@@ -27,11 +37,14 @@ SafeSweep is a server-authoritative two-board minesweeper race against Jev. Both
 Use Node.js **22.16.0 or later** (built-in SQLite; Node prints an experimental warning). There are **no npm runtime dependencies and no frontend build step**.
 
 ```sh
-cd jev-safesweep        # the clone directory (jev-minesweeper before the repo rename)
+git clone https://github.com/jevplay-games/jev-minesweeper.git
+cd jev-minesweeper
 npm start
 ```
 
-Open `http://localhost:3000`. Select **New game**, then click your starting square. The same coordinate opens on the opponent's independently generated board: Jev when `TYPESAFE_API_KEY` is set, otherwise the labeled local heuristic. `npm start` is a local development shim over the same Worker code production runs (`server/worker.js`), with SQLite standing in for D1. It tolerates a missing `.env` and creates a private SQLite database at `data/safesweep.sqlite` (an existing pre-rename `data/minesweeper.sqlite` is reused). To deploy, follow `docs/DEPLOYMENT.md` (`npm run deploy`, `npm run db:remote`).
+Open `http://localhost:3000`. Select **New game**, then click your starting square. The same coordinate opens on the opponent's independently generated board: Jev when `TYPESAFE_API_KEY` is set, otherwise the labeled local heuristic. `npm start` runs a local development shim over the same Worker code that production runs (`server/worker.js`). SQLite stands in for D1 here. The shim starts without a `.env` file and creates a local SQLite database at `data/safesweep.sqlite`. An existing pre-rename `data/minesweeper.sqlite` is reused.
+
+`docs/DEPLOYMENT.md` describes Cloudflare Workers with D1 as production. Deploy it with `npm run deploy` and `npm run db:remote`. The GitHub Actions workflow `.github/workflows/deploy.yml` runs `npm test` on pull requests and on pushes to `main`. On pushes to `main` it also deploys to GoDaddy Node.js Hosting, if the `GODADDY_PAT` secret is set.
 
 For configuration, copy `.env.example` to `.env`, edit the relevant values, and restart. On Windows PowerShell, use `Copy-Item .env.example .env`; on macOS/Linux, use `cp .env.example .env`. [START-HERE.md](START-HERE.md) is the same in three steps.
 
@@ -113,9 +126,9 @@ npm run bench -- --boards 100
 
 `tests/rename.test.js` pins the rename's compatibility promises: a replay sealed before the rename (format `jev-arcade-replay`) still verifies, pre-rename leaderboard rows rank on the same board, and one deployment serves both `safesweep.jevplay.games` and the pre-rename `minesweeper.jevplay.games`.
 
-The included benchmark ran **100 matched boards across five local policies: 500 games**. It made **zero live Jev calls**. Raw game records, action traces, clear-rate intervals, and paired/swapped independent-board race results are in `reports/benchmark/`.
+The included benchmark ran **100 matched boards across five local policies: 500 games**. It made **zero live Jev calls**. Raw game records, action traces, clear-rate intervals, and paired/swapped independent-board race results are in `reports/benchmark/`. A 40-board run on the expert preset (200 games, the same five policies) is in `reports/benchmark-expert/`.
 
-A separately requested live benchmark is supported and can incur provider charges:
+`npm run bench` writes to `reports/benchmark/` unless you pass `--out`, so pass `--out` to keep the included results. A separately requested live benchmark is supported and can incur provider charges:
 
 ```sh
 npm run bench -- --boards 100 --remote --difficulty jev --out reports/live-jev
@@ -123,7 +136,15 @@ npm run bench -- --boards 100 --remote --difficulty jev --out reports/live-jev
 
 No missing-key substitution is allowed for `--remote`; failures in an authorized live run remain counted in its results. Do not present the bundled local baseline as Jev performance.
 
-The optional browser test (`tests/browser_smoke.py`) uses Python Playwright, a development-only tool, not an application dependency. The recorded run in `reports/browser/` navigates a real Chromium against the local Worker shim; the original 1.0.0 recording had to use a documented DOM/API bridge because that runner's Chromium policy blocked navigation. Native Node HTTP/SSE, ownership, CSRF, and server headers are also tested separately. See [TESTING.md](docs/TESTING.md).
+The optional browser test (`tests/browser_smoke.py`) uses Python Playwright, a development-only tool, not an application dependency. The recorded run in `reports/browser/` navigates a real Chromium against the local Worker shim. The original 1.0.0 recording had to use a documented DOM/API bridge because that runner's Chromium policy blocked navigation. Native Node HTTP/SSE, ownership, CSRF, and server headers are also tested separately. See [TESTING.md](docs/TESTING.md).
+
+To run the browser test, start `npm start` in one terminal, then run this in another:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_smoke.py --base http://localhost:3000
+```
 
 ## Repository layout
 
@@ -135,18 +156,24 @@ public/                  Single-page interface (index.html, game.css, game.js), 
 server/                  Worker entry and routing, match lifecycle, Jev adapter, Discord, security, config
   main.js, local-db.js   Local development shim (Node http, SQLite behind the D1 interface)
 migrations/              D1 schema (applied by wrangler and by the local shim)
-scripts/                 Replay verification, Discord command registration, backup, manifest, sample report
+scripts/                 Replay verification, Discord command registration, GoDaddy deploy, backup, manifest, sample report
 bench/                   Matched-seed policy benchmark and CPU measurements
 tests/                   Node tests, fixtures (including a pre-rename replay) and the Playwright smoke test
 docs/                    Architecture, analytics, API, security, deployment, Activity, testing, sources
 reports/                 Executed test output, benchmarks, screenshots, synthetic sample exports
 assets/                  README banner and GitHub social preview; assets/src holds their HTML sources and render.mjs
 wrangler.jsonc           Cloudflare Worker, routes, D1 binding and vars
+package.json             npm scripts and the Node.js version (22.16.0 or later)
+.env.example             Configuration variables with comments (copy to .env)
+.github/workflows/       deploy.yml: npm test, then the GoDaddy deploy
+START-HERE.md            Three-step local start
+LICENSE                  MIT license
+THIRD_PARTY_NOTICES.md   Notices for the vendored fonts
 ```
 
 ## Operational boundaries
 
-This runs inside the Cloudflare Workers Free plan (10 ms CPU per request, 100 k requests/day, D1 write allowance) with durable daily caps; it is not a horizontally distributed tournament platform. CPU figures in `reports/cpu/` are from Node, not workerd. See `docs/DEPLOYMENT.md`.
+This runs inside the Cloudflare Workers Free plan (10 ms CPU per request, 100 k requests/day, D1 write allowance) with daily caps (`MAX_JEV_CALLS_PER_DAY`, `MAX_MATCHES_PER_DAY`) counted in the database; it is not a horizontally distributed tournament platform. CPU figures in `reports/cpu/` are from Node, not workerd. See `docs/DEPLOYMENT.md`.
 
 Hidden-information and replay controls prevent straightforward score/state forgery. They do not prove that the human used no external assistance, prevent a trusted host operator from altering its own data, or constitute an independent security/accessibility certification. Real-provider smoke testing and a production load/security review remain deployment gates.
 
@@ -160,3 +187,29 @@ Issues and pull requests are welcome. Run `npm test` before opening a pull reque
 <sub>A jevplay.games game · Steward: CompleteTech LLC · MIT licensed<br>
 Not an official TypeSafe AI publication; the pink, ink and pixel-window styling is a nod to <a href="https://typesafe.ai">typesafe.ai</a>. Jev, System One and TypeSafe are their respective owners' names.</sub>
 </p>
+
+## Credits and Disclaimer
+
+SafeSweep is part of [jevplay.games](https://jevplay.games). It is not an official TypeSafe AI publication. The pink, ink and pixel-window styling is a nod to [typesafe.ai](https://typesafe.ai). Jev, System One and TypeSafe are their respective owners' names.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->
