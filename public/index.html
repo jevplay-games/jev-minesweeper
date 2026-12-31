@@ -24,11 +24,12 @@
   <link rel="preload" href="/art/flag.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="/brand/brand.css">
   <link rel="stylesheet" href="/game.css">
+  <link rel="stylesheet" href="/reports.css">
   <script type="module" src="/brand/brand.js"></script>
   <script type="module" src="/game.js"></script>
 </head>
 <body>
-  <a class="jv-skip" href="#humanBoard">Skip to game</a>
+  <a class="jv-skip" id="skipLink" href="#humanBoard">Skip to game</a>
   <div class="jv-app">
     <header class="jv-header">
       <a class="jv-brand" href="/" aria-label="jevplay.games home">
@@ -42,6 +43,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </header>
+    <nav class="view-bar jv-pip-hide" aria-label="Game and reports"><button type="button" id="viewPlay" data-view="play" aria-current="page">Play</button><button type="button" id="viewReports" data-view="reports">Reports</button></nav>
     <main class="jv-main" id="main">
       <section class="hero jv-hero jv-pip-hide" aria-labelledby="gameTitle">
         <div><p class="eyebrow">HUMAN VS STRUCTURED INTELLIGENCE</p><h1 id="gameTitle">Safe<span class="title-accent">Sweep</span><span class="versus" id="versus">vs local opponent</span></h1><p class="subtitle">Two independent boards. The same starting square. First to clear wins.</p></div>
@@ -80,17 +82,14 @@
         <label>Match mode<select id="mode"><option value="practice">Practice</option><option value="ranked">Ranked · Discord + Jev required</option></select></label>
         <label>Cell size<select id="cellSize"><option value="standard">Standard</option><option value="large">Large · 44 px</option></select></label>
         <label id="contextLabel" hidden>Community<select id="context"><option value="world">World only</option><option value="current">Discord launch context</option></select></label>
-        <div class="toolbar-actions"><button id="newGame" class="button primary">New game</button><button id="resign" class="button" disabled>Resign</button><button id="offline" class="button quiet">Offline practice</button></div>
+        <div class="toolbar-actions"><button id="newGame" class="button primary">New game</button><button id="resign" class="button" disabled>Resign</button><button id="offline" class="button quiet">Offline practice</button><button type="button" id="openReport" class="button" hidden>See this match in Reports</button></div>
       </section>
       <section class="live-strip jv-pip-hide" aria-label="Live race metrics">
         <div><span>YOUR COMPLETION</span><strong id="liveCompletion">0%</strong></div><div><span>SAFE-CELL LEAD</span><strong id="liveLead">0</strong></div><div><span>YOUR COMMANDS</span><strong id="liveActions">0</strong></div><div><span>OPPONENT COMMANDS</span><strong id="liveJevActions">0</strong></div><div><span>VERIFICATION</span><strong id="liveVerification" class="small-value">Not started</strong></div>
       </section>
-      <section class="workspace jv-pip-hide" aria-label="Analytics and records">
-        <div class="tabs" role="tablist" aria-label="Analysis views">
+      <section class="workspace jv-pip-hide" aria-label="This race and the rules">
+        <div class="tabs" role="tablist" aria-label="This race and the rules">
           <button role="tab" id="tab-live" aria-selected="true" aria-controls="panel-live" data-panel="live">Race telemetry</button>
-          <button role="tab" id="tab-report" aria-selected="false" tabindex="-1" aria-controls="panel-report" data-panel="report">Post-game analytics</button>
-          <button role="tab" id="tab-history" aria-selected="false" tabindex="-1" aria-controls="panel-history" data-panel="history">Your history</button>
-          <button role="tab" id="tab-leaderboards" aria-selected="false" tabindex="-1" aria-controls="panel-leaderboards" data-panel="leaderboards">Leaderboards</button>
           <button role="tab" id="tab-rules" aria-selected="false" tabindex="-1" aria-controls="panel-rules" data-panel="rules">Rules & integrity</button>
         </div>
         <div class="jv-panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live">
@@ -99,8 +98,48 @@
           <details><summary>Accessible progress data</summary><div id="liveData" class="table-scroll"></div></details>
           <div class="integrity-note"><strong>Sealed until game over.</strong> Layout analysis, flag accuracy, safety-forecast calibration, and mine-based heatmaps are available only after the match ends.</div>
         </div>
+        <div class="jv-panel prose" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+          <h2>Two boards. One race.</h2><p>Choose your first square. That coordinate opens on both boards, with no mines in its surrounding neighborhood. Layouts are independent, so an opponent reveal does not reveal your mines. Clear every safe cell first to win. Flags are optional annotations, not points.</p>
+          <h3>Controls</h3><p>Click or press Enter/Space to reveal. Right-click or press F to set or remove a flag. Use the Reveal/Flag switch on touchscreens. Press C or double-click a revealed number to chord: its adjacent flag count must match that number. Incorrect flags can make a chord explode. Use arrow keys to move keyboard focus.</p>
+          <h3>Race outcomes</h3><p>A mine ends that board, not automatically the race. The other player must still clear their board. Two clears in the same 100-millisecond finish interval are a draw. Two exploded boards, or neither board clearing by 15 minutes, are a draw. Resignation or 30 seconds disconnected from a started server match is a loss. Ready matches expire after two minutes.</p>
+          <h3>Jev and local play</h3><p>Jev receives visible board facts and bounded candidate actions, never hidden mines. The solver handles proofs and exact arithmetic; Jev supplies structured candidate judgments. Difficulty changes reasoning depth, not hidden information. Without a TypeSafe key, the opponent is explicitly a local heuristic. Offline practice is entirely browser-local and never ranked.</p>
+          <h3>Trust and rankings</h3><p>Server games keep seeds, mine layouts, official time, and outcomes on the server. Discord identifies the player; a verified slash-command launch establishes server and channel context. Ranked matches require Discord, configured Jev, verified replay, and no fallback or material scheduling miss. Clear-win rate is wins divided by all eligible matches, including draws. A loss or draw breaks the win streak.</p>
+          <h3>Analytics and privacy</h3><p>The report records accepted commands, progress, timing, deduction coverage, flag precision and recall, action yield, board structure, 3BV, lead changes, heatmaps, provider reliability, token usage, and calibration where forecasts exist. It does not record keystrokes outside the game, device fingerprints, or mouse trails. Raw operational logs omit credentials and IP addresses. Post-game truth-derived metrics never appear in an active match.</p>
+          <p class="integrity-note">A legal replay proves rule consistency, not unaided human play. Board randomness is not a guarantee of equal puzzle difficulty. “Uncertain” means unresolved by the bounded solver, not proof that guessing was logically unavoidable.</p>
+        </div>
+      </section>
+    </main>
+    <main class="jv-main reports jv-pip-hide" id="reports" hidden>
+      <div class="section-heading reports-head"><div><h1 id="reportsTitle" tabindex="-1">Reports</h1><p class="muted">Recorded results and decisions only. Every rate shows what it was counted from.</p></div><button type="button" id="refreshReports" class="button small">Refresh</button></div>
+      <div id="raceStrip" class="race-strip" hidden><span id="raceText">Your match is still running.</span><button type="button" id="backToGame" class="button small primary">Back to the game</button></div>
+      <section class="report-filters" aria-label="Whose results, and filters">
+        <div class="segmented scope-switch" id="reportScope" role="group" aria-label="Whose results"><button type="button" data-scope="me" aria-pressed="true">My record</button><button type="button" data-scope="world" aria-pressed="false">World</button><button type="button" data-scope="server" aria-pressed="false">Discord server</button><button type="button" data-scope="channel" aria-pressed="false">Discord channel</button></div>
+        <p id="scopeNote" class="muted" aria-live="polite"></p>
+        <details class="filter-drawer" open><summary>Filters</summary><div class="filter-row"><label>Period<select id="filter-period"><option value="all">All time</option><option value="day">Last 24 hours</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option><option value="quarter">Last 90 days</option></select></label><label>Board<select id="filter-preset"><option value="all">All boards</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></label><label>Opponent level<select id="filter-difficulty"><option value="all">All levels</option><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="jev">Jev</option></select></label><label>Opponent<select id="filter-opponent"><option value="all">Jev or local</option><option value="jev">Jev configured</option><option value="fallback">Jev with a fallback</option><option value="local">Local solver</option></select></label><label>Eligibility<select id="filter-mode"><option value="all">All matches</option><option value="ranked">Verified ranked</option><option value="practice">Unofficial</option></select></label><label>Result<select id="filter-outcome"><option value="all">All results</option><option value="win">Won</option><option value="loss">Lost</option><option value="draw">Drawn</option><option value="void">Voided</option></select></label></div></details>
+      </section>
+      <section class="workspace" aria-label="Report sections">
+        <div class="tabs" role="tablist" aria-label="Report sections">
+          <button role="tab" id="tab-overview" aria-selected="true" aria-controls="panel-overview" data-panel="overview">Overview</button>
+          <button role="tab" id="tab-players" aria-selected="false" tabindex="-1" aria-controls="panel-players" data-panel="players">Players</button>
+          <button role="tab" id="tab-history" aria-selected="false" tabindex="-1" aria-controls="panel-history" data-panel="history">Matches</button>
+          <button role="tab" id="tab-log" aria-selected="false" tabindex="-1" aria-controls="panel-log" data-panel="log">Jev log</button>
+          <button role="tab" id="tab-report" aria-selected="false" tabindex="-1" aria-controls="panel-report" data-panel="report">Match report</button>
+          <button role="tab" id="tab-leaderboards" aria-selected="false" tabindex="-1" aria-controls="panel-leaderboards" data-panel="leaderboards">Leaderboards</button>
+        </div>
+        <div class="jv-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview"><div id="overviewContent"></div></div>
+        <div class="jv-panel" id="panel-players" role="tabpanel" aria-labelledby="tab-players" hidden><h2>Players</h2><div id="playersContent"></div></div>
+        <div class="jv-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <div class="section-heading"><h2>Matches</h2><label>Order<select id="historySort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="fastest">Fastest clear</option><option value="longest">Longest match</option></select></label></div>
+          <div id="historyTable"></div>
+          <div class="export-bar"><button id="exportHistory" class="button small">My history CSV</button><button id="exportProfile" class="button small">My profile JSON</button></div>
+        </div>
+        <div class="jv-panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log" hidden>
+          <h2>Jev log</h2><p class="muted">Your own finished matches, move by move. No one else can open it.</p>
+          <div class="filter-row"><label>Decided by<select id="logSource"><option value="all">Anyone</option><option value="jev">Jev</option><option value="forced">Forced moves</option><option value="fallback">Local, after a failed call</option><option value="local">Local solver</option></select></label><label>Look for<select id="logIssue"><option value="all">Every move</option><option value="override">Jev was overruled</option><option value="mine_hit">Hit a mine</option><option value="low_confidence">Confidence under 50%</option><option value="retry">More than one call</option><option value="error">Errors</option></select></label></div>
+          <div id="logTable"></div><div id="logDetail" class="log-detail" hidden></div>
+        </div>
         <div class="jv-panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
-          <div class="section-heading"><div><h2>Post-game analytics</h2><p id="reportStatus" class="muted">Complete a match to unlock the replay-derived report.</p></div><button id="loadReport" class="button small" disabled>Load report</button></div>
+          <div class="section-heading"><div><h2>Match report</h2><p id="reportStatus" class="muted">Finish a match, or open one from Matches, to see its full report.</p></div><div class="row-actions"><button id="reportLog" class="button small" hidden>Jev log of this match</button><button id="loadReport" class="button small" disabled>Load current match</button></div></div>
           <div id="reportContent" hidden>
             <div id="reportSummary" class="stat-grid"></div>
             <div class="export-bar"><button class="button small" id="exportJson">Analytics JSON</button><button class="button small" id="exportCsv">Action CSV</button><button class="button small" id="exportTimeline">Timeline CSV</button><button class="button small" id="exportEvents">Events JSONL</button><button class="button small" id="exportReplay">Replay JSON</button><button class="button small primary" id="viewReplay">Replay viewer</button></div>
@@ -113,24 +152,10 @@
             <div id="reportLimitations" class="integrity-note"></div>
           </div>
         </div>
-        <div class="jv-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
-          <div class="section-heading"><div><h2>Your match history</h2><p class="muted">Owned records only. Filtered by the selected board and reasoning difficulty above.</p></div><button id="refreshHistory" class="button small">Refresh</button></div>
-          <div class="filter-row"><label>Period<select id="historyPeriod"><option value="all">All time</option><option value="week">This week · UTC</option></select></label><label>Eligibility<select id="historyMode"><option value="all">All matches</option><option value="ranked">Verified ranked only</option><option value="practice">Unofficial / practice</option></select></label><button id="exportHistory" class="button small">History CSV</button><button id="exportProfile" class="button small">Profile JSON</button></div>
-          <div id="historySummary" class="stat-grid"></div><div id="historyTable" class="table-scroll"></div><button id="historyMore" class="button small" hidden>Next page</button>
-        </div>
         <div class="jv-panel" id="panel-leaderboards" role="tabpanel" aria-labelledby="tab-leaderboards" hidden>
           <div class="section-heading"><div><h2>Verified leaderboards</h2><p class="muted">Ranked after 20 eligible matches. Versions, board sizes, and difficulties are never mixed.</p></div><button id="refreshLeaderboard" class="button small">Refresh</button></div>
-          <div class="filter-row"><label>Scope<select id="leaderboardScope"><option value="world">World</option><option value="server">Discord server</option><option value="channel">Discord channel</option></select></label><label>Period<select id="leaderboardPeriod"><option value="all">All time</option><option value="week">This week · UTC</option></select></label></div>
+          <div class="filter-row"><label>Board<select id="leaderboardPreset"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="expert">Expert</option></select></label><label>Opponent level<select id="leaderboardDifficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="jev" selected>Jev</option></select></label><label>Scope<select id="leaderboardScope"><option value="world">World</option><option value="server">Discord server</option><option value="channel">Discord channel</option></select></label><label>Period<select id="leaderboardPeriod"><option value="all">All time</option><option value="week">This week · UTC</option></select></label></div>
           <div id="leaderboardTable" class="table-scroll"></div><button id="leaderboardMore" class="button small" hidden>Next page</button><p id="leaderboardNote" class="muted"></p>
-        </div>
-        <div class="jv-panel prose" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-          <h2>Two boards. One race.</h2><p>Choose your first square. That coordinate opens on both boards, with no mines in its surrounding neighborhood. Layouts are independent, so an opponent reveal does not reveal your mines. Clear every safe cell first to win. Flags are optional annotations, not points.</p>
-          <h3>Controls</h3><p>Click or press Enter/Space to reveal. Right-click or press F to set or remove a flag. Use the Reveal/Flag switch on touchscreens. Press C or double-click a revealed number to chord: its adjacent flag count must match that number. Incorrect flags can make a chord explode. Use arrow keys to move keyboard focus.</p>
-          <h3>Race outcomes</h3><p>A mine ends that board, not automatically the race. The other player must still clear their board. Two clears in the same 100-millisecond finish interval are a draw. Two exploded boards, or neither board clearing by 15 minutes, are a draw. Resignation or 30 seconds disconnected from a started server match is a loss. Ready matches expire after two minutes.</p>
-          <h3>Jev and local play</h3><p>Jev receives visible board facts and bounded candidate actions, never hidden mines. The solver handles proofs and exact arithmetic; Jev supplies structured candidate judgments. Difficulty changes reasoning depth, not hidden information. Without a TypeSafe key, the opponent is explicitly a local heuristic. Offline practice is entirely browser-local and never ranked.</p>
-          <h3>Trust and rankings</h3><p>Server games keep seeds, mine layouts, official time, and outcomes on the server. Discord identifies the player; a verified slash-command launch establishes server and channel context. Ranked matches require Discord, configured Jev, verified replay, and no fallback or material scheduling miss. Clear-win rate is wins divided by all eligible matches, including draws. A loss or draw breaks the win streak.</p>
-          <h3>Analytics and privacy</h3><p>The report records accepted commands, progress, timing, deduction coverage, flag precision and recall, action yield, board structure, 3BV, lead changes, heatmaps, provider reliability, token usage, and calibration where forecasts exist. It does not record keystrokes outside the game, device fingerprints, or mouse trails. Raw operational logs omit credentials and IP addresses. Post-game truth-derived metrics never appear in an active match.</p>
-          <p class="integrity-note">A legal replay proves rule consistency, not unaided human play. Board randomness is not a guarantee of equal puzzle difficulty. “Uncertain” means unresolved by the bounded solver, not proof that guessing was logically unavoidable.</p>
         </div>
       </section>
     </main>

@@ -8,7 +8,7 @@ One human and one opponent play simultaneously on separate independently generat
 
 ## B. Player experience
 
-Guest and Discord-authenticated players use the same single-page interface. New game creates covered server boards and commitments; the first reveal starts time. The opponent moves on a one-second schedule. Live progress is public-only. Endgame unlocks reports, private replay, history, and exports. No-key play is labeled local/unofficial. Login after a guest game does not retroactively award rank.
+Guest and Discord-authenticated players use the same single-page interface. Loading the page rejoins the match in progress or creates a practice match, so the first click is the first move; a match that expired before its opening is replaced on that click, and offline practice starts when the server is unreachable or refuses. Ranked starts only when the player picks it. New game creates covered server boards and commitments; the first reveal starts time. The opponent moves on a one-second schedule. Live progress is public-only. Endgame unlocks reports, private replay, history, and exports. No-key play is labeled local/unofficial. Login after a guest game does not retroactively award rank.
 
 ## C. Rules engine
 
