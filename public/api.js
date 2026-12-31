@@ -1,3 +1,4 @@
+import {trackExport} from './track.js';
 let csrfToken = null, bearer = null; // bearer is set only inside a Discord Activity, where cookies are not sent
 export function setCsrf(token) { csrfToken = token; }
 export function setBearer(token) { bearer = token; }
@@ -47,7 +48,7 @@ export async function fetchReplay(id) {
 }
 export function download(value, filename, type='application/json') {
   const blob = new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type});
-  const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href=url;link.download=filename;link.click();trackExport(filename);setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export async function downloadEndpoint(path, fallbackName) {
   const response = await fetch(path,{credentials:'same-origin',headers:authHeaders()});

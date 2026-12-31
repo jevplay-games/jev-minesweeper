@@ -1,9 +1,11 @@
-import test from 'node:test';import assert from 'node:assert/strict';
+import test,{mock} from 'node:test';import assert from 'node:assert/strict';
 import {direct,options,act,ORIGIN} from './helpers.js';
 import {createSession} from '../server/security.js';import {Store} from '../server/db.js';
 const events=(d,id)=>d.rows('SELECT event_json FROM match_events WHERE match_id=? ORDER BY seq',id).map(r=>JSON.parse(r.event_json));
 const jevEvents=(d,id)=>events(d,id).filter(e=>e.actor==='jev');
-async function begin(d,g,over={}){const {data:s}=await g.post('/api/matches',options(over));const r=await g.post(`/api/matches/${s.id}/actions`,act({type:'start',cell:40}));assert.equal(r.status,200);return r.data.snapshot;}
+// The same two boards every time: on a random one the race can end within a few moves (about 1 run in 70), before a test has seen the moves or provider calls it counts.
+async function create(g,over){let n=0;const fixed=mock.method(crypto,'getRandomValues',bytes=>bytes.fill(++n));try{return (await g.post('/api/matches',options(over))).data;}finally{fixed.mock.restore();}}
+async function begin(d,g,over={}){const s=await create(g,over);const r=await g.post(`/api/matches/${s.id}/actions`,act({type:'start',cell:40}));assert.equal(r.status,200);return r.data.snapshot;}
 const poll=(g,id)=>g.get(`/api/matches/${id}`);
 async function untilSettled(d,g,id,limit=200){let s;for(let i=0;i<limit;i++){s=(await poll(g,id)).data;if(s.eligibility.verification!=='pending')return s;await d.idle();}return s;}
 

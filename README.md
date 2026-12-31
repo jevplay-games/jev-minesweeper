@@ -99,6 +99,20 @@ The server holds the seeds, mine layouts, official time and outcomes. Opponent m
 
 Read [ANALYTICS.md](docs/ANALYTICS.md) before interpreting probabilities, speed, 3BV, or estimated cost. An unresolved move is not proof that guessing was unavoidable. Choice confidence is not cell safety. Recorded commands are not physical mouse clicks. Provider usage is not a billing guarantee.
 
+### Reports
+
+**Play** and **Reports** are two views of the same page. Opening Reports hides the board and leaves the match running; **Back to the game** returns to it as it was. `#reports` in the address opens Reports directly.
+
+| Section | What it shows |
+|---|---|
+| Overview | Results with the number of matches behind every rate, results by day, board and level, how boards ended, who decided each opponent move, Jev's confidence, safety-forecast accuracy, latency, retries and errors |
+| Players | Named players, from verified ranked results only |
+| Matches | Your matches with their report and Jev log; in the shared views, verified ranked results |
+| Jev log | Every opponent move of your finished matches: position, candidates in order, questions, Jev's answers, what was played and why, calls, timing, result |
+| Match report, Leaderboards | The replay-derived report and the ranked standings |
+
+Results can be read for your own record, the world, or the Discord server or channel of a verified launch. On a Jev decision in your own log you can pick the move you expected, say why, review the exact file, and download it as **Jagged** evidence for TypeSafe. The game never sends it. [ANALYTICS.md](docs/ANALYTICS.md) defines the figures and [SECURITY.md](docs/SECURITY.md) the limits.
+
 ## Enable Jev
 
 Set `TYPESAFE_API_KEY` in `.env`, keep or deliberately change the pinned `JEV_MODEL`, and restart. The server sends bounded visible-state questions directly to TypeSafe; the key never reaches the browser. The adapter validates typed Choice/Noul/Score answers and selected legal actions.
@@ -152,8 +166,9 @@ python tests/browser_smoke.py --base http://localhost:3000
 public/                  Single-page interface (index.html, game.css, game.js), offline practice, Activity client
   brand/                 Shared jevplay.games brand files (brand.css, brand.js, fonts, OFL licences, icons)
   art/                   SafeSweep SVG art (flag, mine, burst)
-  shared/                Pure code shared by browser and Worker: engine, solver, decisions, replay, analytics
-server/                  Worker entry and routing, match lifecycle, Jev adapter, Discord, security, config
+  reports.js, reports.css  The Reports view
+  shared/                Pure code shared by browser and Worker: engine, solver, decisions, replay, analytics, jevlog
+server/                  Worker entry and routing, match lifecycle, reporting, Jev adapter, Discord, security, config
   main.js, local-db.js   Local development shim (Node http, SQLite behind the D1 interface)
 migrations/              D1 schema (applied by wrangler and by the local shim)
 scripts/                 Replay verification, Discord command registration, GoDaddy deploy, backup, manifest, sample report
@@ -177,7 +192,7 @@ This runs inside the Cloudflare Workers Free plan (10 ms CPU per request, 100 k 
 
 Hidden-information and replay controls prevent straightforward score/state forgery. They do not prove that the human used no external assistance, prevent a trusted host operator from altering its own data, or constitute an independent security/accessibility certification. Real-provider smoke testing and a production load/security review remain deployment gates.
 
-No external fonts, artwork, proprietary SDKs, credentials, runtime database, or third-party source bundles are fetched at runtime; the Inter and VT323 fonts are self-hosted under the SIL Open Font License (`public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`), and third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No external fonts, artwork, proprietary SDKs, credentials, runtime database, or third-party source bundles are fetched at runtime, except that the live site loads Google Tag Manager and Google Analytics ([what is sent](docs/GOOGLE-ANALYTICS.md)); the Inter and VT323 fonts are self-hosted under the SIL Open Font License (`public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`), and third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 
