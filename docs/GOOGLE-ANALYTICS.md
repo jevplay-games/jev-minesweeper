@@ -39,9 +39,11 @@ A match is only a baseline when a page first sees it, so a reload repeats neithe
 
 The live Worker is `jev-minesweeper`, on the custom domain `minesweeper.jevplay.games`. The committed `wrangler.jsonc` describes the planned rename: its Worker `jev-safesweep` and domain `safesweep.jevplay.games` do not exist yet, so do not deploy it unchanged (`npm run deploy` does). Use an uncommitted config with the live name, domain, variables and bindings.
 
-The version before Google Analytics is `87e129b2-5654-4985-8dc3-d4e105b503e8` (built from `e3c7433`). To go back:
+The version before Google Analytics is `87e129b2-5654-4985-8dc3-d4e105b503e8` (built from `e3c7433`). The Cloudflare login has more than one account, so name the one that owns the Worker first: `npx wrangler whoami` lists the IDs, and `deployments status` finds the Worker only in the right one. To go back:
 
 ```sh
+export CLOUDFLARE_ACCOUNT_ID='<account ID>'
+npx wrangler deployments status --name jev-minesweeper
 npx wrangler rollback 87e129b2-5654-4985-8dc3-d4e105b503e8 --name jev-minesweeper
 ```
 

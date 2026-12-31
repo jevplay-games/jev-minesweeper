@@ -221,8 +221,8 @@
     },
     {
       "path": "docs/GOOGLE-ANALYTICS.md",
-      "bytes": 4313,
-      "sha256": "a0ddf0e78391a381fd25bcec4fb676e5afcd199e968f5b653ee40f1eef7e91d5"
+      "bytes": 4606,
+      "sha256": "a18efd72f4177762674ee68013df4ef20cd72f458c6cf066718822409f118174"
     },
     {
       "path": "docs/SECURITY.md",
@@ -761,8 +761,8 @@
     },
     {
       "path": "tests/scheduler.test.js",
-      "bytes": 17282,
-      "sha256": "e1ec1bab447240f1b6465468855c7b2b58556f509db12ba729ce829bb9f4fa3c"
+      "bytes": 17635,
+      "sha256": "4eca9d0482806fd0cca6a6d33d2aae7e6375548ade80fe8c062a89d49e25fcad"
     },
     {
       "path": "tests/security-discord.test.js",
