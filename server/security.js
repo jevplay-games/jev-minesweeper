@@ -84,6 +84,11 @@ export function allowDiscordFraming(headers) {
   headers.delete('X-Frame-Options');
   headers.set('Content-Security-Policy', String(headers.get('Content-Security-Policy')).replace("frame-ancestors 'none'", ACTIVITY_FRAME_ANCESTORS));
 }
+// Google Tag Manager and Analytics (public/site-tags.js), for the page outside Discord only. API answers and Activity frames do not get them.
+const TAGS = 'https://www.googletagmanager.com', ANALYTICS = 'https://*.google-analytics.com';
+export function allowGoogleTags(headers) {
+  headers.set('Content-Security-Policy', String(headers.get('Content-Security-Policy')).replace("script-src 'self'", `$& ${TAGS}`).replace(/img-src [^;]+/, `$& ${TAGS} ${ANALYTICS}`).replace("connect-src 'self'", `$& ${TAGS} ${ANALYTICS}`));
+}
 export function securityHeaders(headers, config) {
   headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   headers.set('X-Content-Type-Options', 'nosniff'); headers.set('Referrer-Policy', 'no-referrer');

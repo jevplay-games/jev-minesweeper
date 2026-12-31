@@ -6,7 +6,7 @@
  */
 import {loadConfig, forRequest, gameConfig, competitionKey, now as clock} from './config.js';
 import {Store} from './db.js';
-import {getSession, ownerKey, csrf, httpError, equal, securityHeaders, allowDiscordFraming, hasBearerSession, RateLimiter, sessionCookie, hash} from './security.js';
+import {getSession, ownerKey, csrf, httpError, equal, securityHeaders, allowDiscordFraming, allowGoogleTags, hasBearerSession, RateLimiter, sessionCookie, hash} from './security.js';
 import {discordReady, loginUrl, oauthCallback, interaction, resolveContext, authorizeScope} from './discord.js';
 import {activityConfig, createActivitySession} from './activity.js';
 import {create, snapshot, action, loadOwned, replayPage, eventsPage, operations, maintenance} from './matches.js';
@@ -211,6 +211,7 @@ export async function handle(request, env, ctx) {
   const headers = new Headers(response.headers);
   securityHeaders(headers, config);
   if (out.document && url.searchParams.has('frame_id')) allowDiscordFraming(headers);
+  else if (out.document) allowGoogleTags(headers);
   for (const cookie of out.cookies) headers.append('Set-Cookie', cookie);
   return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
 }

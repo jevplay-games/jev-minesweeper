@@ -141,8 +141,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 18741,
-      "sha256": "3044d895ab3a663828be47137910338a1dc1005bcfe39428154e529bf1405a53"
+      "bytes": 18857,
+      "sha256": "918891515c87e6fa3bdb3ba85f8fea723d5d7a24af1cb4b5043ab717e8f89ec9"
     },
     {
       "path": "START-HERE.md",
@@ -211,8 +211,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "bytes": 19734,
-      "sha256": "1760839ab58e77d3f19d0955bf5ce80830dd9ac73a4827d8dd8e994b9919024f"
+      "bytes": 19802,
+      "sha256": "502379a55b67e00c0edf7dab08774097df73273bf98677fb76a8c2483c4c6f5e"
     },
     {
       "path": "docs/DEPLOYMENT.md",
@@ -220,9 +220,14 @@
       "sha256": "900c34b0d3fa936266603107574431b47fb8414141fe82033b00b9ec9d2b3627"
     },
     {
+      "path": "docs/GOOGLE-ANALYTICS.md",
+      "bytes": 4313,
+      "sha256": "a0ddf0e78391a381fd25bcec4fb676e5afcd199e968f5b653ee40f1eef7e91d5"
+    },
+    {
       "path": "docs/SECURITY.md",
-      "bytes": 7227,
-      "sha256": "e07004c24db5c9e56ed22526549ded59551e857787b473647ce56d9fe7048bfe"
+      "bytes": 7404,
+      "sha256": "65609bdd2fa4bcd04a9c007c3423e5e89139d762276e73268f7a06af7a86f830"
     },
     {
       "path": "docs/SOURCES.md",
@@ -281,8 +286,8 @@
     },
     {
       "path": "public/api.js",
-      "bytes": 3846,
-      "sha256": "3e287dad5f06f9ed28ba3c263872e192255f5fcd1f2c769d38ed86e9dd770e5a"
+      "bytes": 3908,
+      "sha256": "446509b9f346a663c6130136fde8e34f17775e3d5ef796dd25b07b9f37fff92c"
     },
     {
       "path": "public/art/burst.svg",
@@ -366,13 +371,13 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 42301,
-      "sha256": "83bec5927a1b693413ce940543102e3f6d8da39e785ea7b2e7150b8ac14f8a6a"
+      "bytes": 42602,
+      "sha256": "e406ea76782bbde092b1756016d9dd1c9ad10ad3757749cf5331f33d375b94d2"
     },
     {
       "path": "public/index.html",
-      "bytes": 25106,
-      "sha256": "362f66c2e10319c86d0d060d69e77d67ecef8197089cad0a3223d2792b5b6f02"
+      "bytes": 25342,
+      "sha256": "121ec3d8012e742befed20cc308dc8b4bded64c8f1ce550646cae50a27868f64"
     },
     {
       "path": "public/offline.js",
@@ -423,6 +428,16 @@
       "path": "public/shared/solver.js",
       "bytes": 13394,
       "sha256": "c823ff644405c8a896ca749ab0216e9089953873f5ca6b45dca731a8cf9c28ae"
+    },
+    {
+      "path": "public/site-tags.js",
+      "bytes": 2161,
+      "sha256": "c7cf280faf7943cd9d7605a789463580ec94aa66cf4623641315477abb231317"
+    },
+    {
+      "path": "public/track.js",
+      "bytes": 3206,
+      "sha256": "2dbed27404a2805ac1956569bd468958700075584dce860f9108dc8e6a4465cb"
     },
     {
       "path": "public/vendor/discord-embedded-app-sdk.js",
@@ -581,8 +596,8 @@
     },
     {
       "path": "reports/tests.tap",
-      "bytes": 47051,
-      "sha256": "a7c8e2cc57fba0e15f397484c5d392c3e84d8e1b1d14fd1d20668a06ca5dbbf3"
+      "bytes": 49901,
+      "sha256": "94a4228acac8080ff26e1e5aa5e5b2d6a8937513cc611b679cff664165ef8635"
     },
     {
       "path": "scripts/backup.js",
@@ -661,13 +676,13 @@
     },
     {
       "path": "server/security.js",
-      "bytes": 10660,
-      "sha256": "05e338d9b2987d748d41eb6357eb50eb32ca48790879e4265ac166c5331fb037"
+      "bytes": 11185,
+      "sha256": "9f4b7e4b1fbfa6645e6ffe17fe93a88cbf7e854bc990ded05ed11ff693e1cd24"
     },
     {
       "path": "server/worker.js",
-      "bytes": 21678,
-      "sha256": "b350f8a91af7749c3212f6e783eeb6b4486a3a5edd13ba59e8a1e2d206b4653c"
+      "bytes": 21746,
+      "sha256": "2f0db176f62d9ff3d9997d1f8b36d5082725cc219ba19c01621900d78168b80a"
     },
     {
       "path": "tests/activity.test.js",
@@ -755,6 +770,11 @@
       "sha256": "f532f1c8dd232cefb05db33b83754c28a39d419a8beabe4d63d5634b9243bad1"
     },
     {
+      "path": "tests/site-tags.test.js",
+      "bytes": 12750,
+      "sha256": "703a568341758831d0ab41bc545b5d89011e3a3841ca16e7d287d066e37b14a1"
+    },
+    {
       "path": "tests/solver.test.js",
       "bytes": 4685,
       "sha256": "b88a57a8c4c245b1611d5acbe42adbc06dd6e3e9f673ee8754fbcc3ba2afb184"
@@ -784,8 +804,8 @@
     "font files"
   ],
   "validation": {
-    "nodeTests": 229,
-    "passed": 229,
+    "nodeTests": 241,
+    "passed": 241,
     "failed": 0,
     "browserWorkflows": 5,
     "browserMode": "not re-run for the Cloudflare Workers port (see docs/TESTING.md)",

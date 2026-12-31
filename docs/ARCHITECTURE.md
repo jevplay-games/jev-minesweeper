@@ -152,7 +152,7 @@ Desktop: side-by-side human/opponent boards and a structured decision panel, the
 
 ## R. Dependencies
 
-Production: Cloudflare Workers, D1 and Static Assets (Web APIs and Web Crypto only; no `nodejs_compat`). Actual Jev uses the TypeSafe service; authentication uses Discord. Local development needs Node 22.16+ (built-in `node:sqlite`). The browser has no third-party runtime scripts. Wrangler is fetched by `npx` at deploy time and is not a project dependency. Python Playwright/Chromium are optional development-only UI-test tools.
+Production: Cloudflare Workers, D1 and Static Assets (Web APIs and Web Crypto only; no `nodejs_compat`). Actual Jev uses the TypeSafe service; authentication uses Discord. Local development needs Node 22.16+ (built-in `node:sqlite`). The browser's only third-party runtime script is Google Tag Manager, on the live host outside Discord ([Google Analytics](GOOGLE-ANALYTICS.md)). Wrangler is fetched by `npx` at deploy time and is not a project dependency. Python Playwright/Chromium are optional development-only UI-test tools.
 
 ## S. Tests
 
@@ -176,7 +176,7 @@ Actual remote Jev strength/latency is unmeasured here. Layout randomness affects
 
 ## X. Simplification pass
 
-Removed third-party runtime packages, bundlers, ORMs, generic agent frameworks, Elo, public replay sharing, chat, spectators, background client telemetry, continuous bot membership synchronization, and no-guess board claims. Kept the server-held information boundary, ownership/context checks, worker budgets, replay verification, and version isolation because removing them changes correctness or trust.
+Removed third-party runtime packages, bundlers, ORMs, generic agent frameworks, Elo, public replay sharing, chat, spectators, continuous bot membership synchronization, and no-guess board claims. Kept the server-held information boundary, ownership/context checks, worker budgets, replay verification, and version isolation because removing them changes correctness or trust.
 
 ## Y. Deployable functional scope
 

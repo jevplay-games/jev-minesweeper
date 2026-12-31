@@ -6,6 +6,7 @@ import {MODEL} from '/shared/decisions.js';
 import {POLICY_VERSION} from '/shared/solver.js';
 import {opponentView,metricLabel,metricValue} from './opponent.js';
 import {createReports} from './reports.js';
+import {trackMatch,trackReport,loginStarted,loginSettled} from './track.js';
 const $=id=>document.getElementById(id);
 let me=null,snapshot=null,unsubscribe=null,offline=null,report=null,reportIsOffline=false,reportReplay=null,livePoints=[],focusCell=40,flagMode=false,actionQueue=Promise.resolve(),leaderboardCursor=null,frames=[],lastAutoReport=null;
 let receivedAt=performance.now(),receivedElapsed=0;
@@ -55,7 +56,7 @@ function update(next){
   if(snapshot?.id===next.id&&next.seq<snapshot.seq)return;
   const changedMatch=snapshot?.id!==next.id;
   if(changedMatch){livePoints=[];lastAutoReport=null;focusCell=Math.floor(next.config.height/2)*next.config.width+Math.floor(next.config.width/2);}
-  snapshot=next;receivedAt=performance.now();receivedElapsed=next.elapsedMs;
+  snapshot=next;receivedAt=performance.now();receivedElapsed=next.elapsedMs;trackMatch(next);
   if(next.config.preset){$('preset').value=next.config.preset;$('difficulty').value=next.config.aiDifficulty;}
   const point={seq:next.seq,atMs:next.lastEventAtMs??next.elapsedMs,humanSafe:next.boards.human.revealedSafe,jevSafe:next.boards.jev.revealedSafe};
   if(livePoints.at(-1)?.seq===point.seq)livePoints[livePoints.length-1]=point;else livePoints.push(point);
@@ -126,17 +127,17 @@ function stats(container,items){container.replaceChildren();for(const[label,valu
 /* The page has two views, Play and Reports. Changing view only hides one and shows the other: the match, its polling and the board stay as
    they are, so a player comes back to exactly the game they left. The address carries #reports, so Back and a reload work. */
 let view='play';
-function showView(next,{push=true}={}){
+function showView(next,{push=true,passing=false}={}){
   view=next;const reports=next==='reports';$('main').hidden=reports;$('reports').hidden=!reports;
   for(const b of [$('viewPlay'),$('viewReports')]){if(b.dataset.view===next)b.setAttribute('aria-current','page');else b.setAttribute('aria-current','false');}
   $('skipLink').setAttribute('href',reports?'#reportsTitle':'#humanBoard');text('skipLink',reports?'Skip to reports':'Skip to game');
   if(push)history.pushState(null,'',`${location.pathname}${location.search}${reports?'#reports':''}`);
-  if(reports)switchTab($('reports').querySelector('[role=tab][aria-selected=true]').dataset.panel);else drawLive();
+  if(reports)switchTab($('reports').querySelector('[role=tab][aria-selected=true]').dataset.panel,passing?'passing':push?'opened':'restored');else{trackReport(null);drawLive();}
   window.scrollTo?.(0,0);
 }
-function switchTab(name){const list=$(`tab-${name}`).closest('[role=tablist]');for(const button of list.querySelectorAll('[role=tab]')){const active=button.dataset.panel===name;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(`panel-${button.dataset.panel}`).hidden=!active;}if(['overview','players','history','log'].includes(name))reports.show(name);if(name==='leaderboards')loadLeaderboard().catch(e=>{text('leaderboardNote',e.message);});if(name==='live')drawLive();if(name==='report'&&report)drawHeatmaps();}
+function switchTab(name,how='opened'){if(view==='reports')trackReport(name,how);const list=$(`tab-${name}`).closest('[role=tablist]');for(const button of list.querySelectorAll('[role=tab]')){const active=button.dataset.panel===name;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(`panel-${button.dataset.panel}`).hidden=!active;}if(['overview','players','history','log'].includes(name))reports.show(name);if(name==='leaderboards')loadLeaderboard().catch(e=>{text('leaderboardNote',e.message);});if(name==='live')drawLive();if(name==='report'&&report)drawHeatmaps();}
 function showError(e){notify(e.message||String(e),'error');}
-async function refreshMe(){me=await request('/api/me');setCsrf(me.csrfToken);text('identity',me.user?.displayName||'Guest player');$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;$('login').disabled=!me.features.discord;$('login').title=me.features.discord?'Sign in using Discord':'Discord credentials are not configured on this server';$('contextLabel').hidden=!(me.context||launch);return me;}
+async function refreshMe(){me=await request('/api/me');setCsrf(me.csrfToken);loginSettled(Boolean(me.user));text('identity',me.user?.displayName||'Guest player');$('login').hidden=Boolean(me.user);$('logout').hidden=!me.user;$('login').disabled=!me.features.discord;$('login').title=me.features.discord?'Sign in using Discord':'Discord credentials are not configured on this server';$('contextLabel').hidden=!(me.context||launch);return me;}
 async function createServerMatch(){
   offline?.close();offline=null;unsubscribe?.();unsubscribe=null;if(!me)await refreshMe();
   // A launch ticket belongs to a Discord account. A guest keeps it for after sign-in and plays an ordinary match in the meantime.
@@ -213,7 +214,7 @@ $('humanBoard').addEventListener('keydown',e=>{
 function setMode(value){flagMode=value;$('flagMode').setAttribute('aria-pressed',String(value));$('revealMode').setAttribute('aria-pressed',String(!value));}
 $('flagMode').onclick=()=>setMode(true);$('revealMode').onclick=()=>setMode(false);
 $('newGame').onclick=()=>newGame().catch(showError);$('offline').onclick=()=>newGame(true).catch(showError);$('resign').onclick=()=>{if(confirm('Resign this match? A started match records a loss.'))queueAction(()=>submit({type:'resign'}));};
-$('login').onclick=()=>{location.href='/api/auth/discord';};$('logout').onclick=async()=>{try{await request('/api/logout',{method:'POST'});location.reload();}catch(e){showError(e);}};
+$('login').onclick=()=>{loginStarted();location.href='/api/auth/discord';};$('logout').onclick=async()=>{try{await request('/api/logout',{method:'POST'});location.reload();}catch(e){showError(e);}};
 for(const id of ['preset','difficulty','analysisToggle','cellSize'])$(id).addEventListener('change',()=>{savePreferences();if(!snapshot||id==='cellSize')render();$('decisionPanel').hidden=!$('analysisToggle').checked;});
 for(const button of document.querySelectorAll('[role=tab]')){button.addEventListener('click',()=>switchTab(button.dataset.panel));button.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const tabs=[...button.closest('[role=tablist]').querySelectorAll('[role=tab]')],index=tabs.indexOf(button),next=tabs[(index+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];switchTab(next.dataset.panel);next.focus();});}
 async function loadReport(id=snapshot?.id,isOffline=Boolean(offline)){
@@ -271,10 +272,10 @@ async function loadLeaderboard(cursor=null){const q=new URLSearchParams({preset:
   catch(e){if(mine!==leaderboardRun)return;if([401,403].includes(e.status))reports.clear();clearLeaderboard(e.message);}}
 $('refreshLeaderboard').onclick=()=>loadLeaderboard();$('leaderboardMore').onclick=()=>loadLeaderboard(leaderboardCursor);for(const id of['leaderboardPreset','leaderboardDifficulty','leaderboardScope','leaderboardPeriod'])$(id).onchange=()=>loadLeaderboard();
 $('exportHistory').onclick=()=>downloadEndpoint('/api/exports/history.csv','safesweep-history.csv').catch(showError);$('exportProfile').onclick=()=>downloadEndpoint('/api/exports/me.json','safesweep-profile.json').catch(showError);
-function openMatchReport(id){if(view!=='reports')showView('reports');switchTab('report');loadReport(id,false).catch(e=>text('reportStatus',e.message));}
+function openMatchReport(id){if(view!=='reports')showView('reports',{passing:true});switchTab('report');loadReport(id,false).catch(e=>text('reportStatus',e.message));}
 const reports=createReports({onRefused:()=>clearLeaderboard(),request,download,renderBoard,openMatch:openMatchReport,switchTab,ready:()=>booted,identity:()=>me?.user?`Signed in as ${me.user.displayName}. Your matches on every device.`:'Guest matches of this browser session. Sign in with Discord to keep a lasting record.'});
 $('viewPlay').onclick=()=>{if(view!=='play')showView('play');};$('viewReports').onclick=()=>{if(view!=='reports'){showView('reports');booted.then(()=>{if(view==='reports')reports.sync();});}};$('backToGame').onclick=()=>{showView('play');$('humanBoard').querySelector('[tabindex="0"]')?.focus();};
-$('openReport').onclick=()=>{showView('reports');switchTab('report');if(report?.matchId!==snapshot?.id)loadReport().catch(e=>text('reportStatus',e.message));};
+$('openReport').onclick=()=>{showView('reports',{passing:true});switchTab('report');if(report?.matchId!==snapshot?.id)loadReport().catch(e=>text('reportStatus',e.message));};
 $('reportLog').onclick=()=>reports.showLog(report.matchId);
 window.addEventListener('popstate',()=>{const next=location.hash==='#reports'?'reports':'play';if(next!==view)showView(next,{push:false});});
 window.addEventListener('resize',()=>{if(view==='play')drawLive();if(report&&!$('panel-report').hidden)drawHeatmaps();});

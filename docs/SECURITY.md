@@ -8,7 +8,7 @@ Sessions use random opaque tokens stored as hashes; production cookies are Secur
 
 Discord interactions use exact-byte Ed25519 verification (Web Crypto) and freshness checks. Launch capabilities are short-lived, one-use, tied to the invoking account, and not consumed by GET/link preview. Guild/channel context comes from those verified events, not editable parameters. Only ordinary guild text channels are supported.
 
-Only `public/` is served (Workers Static Assets); server code, migrations, secrets and databases are outside it (a test asserts this). UI text is inserted without evaluating display names as HTML. CSP restricts scripts/styles/connections, framing and objects. CSV strings receive formula neutralization. No IP addresses or client fingerprint are persisted in analytics. Provider state omits user identity. No third-party browser analytics trackers are included.
+Only `public/` is served (Workers Static Assets); server code, migrations, secrets and databases are outside it (a test asserts this). UI text is inserted without evaluating display names as HTML. CSP restricts scripts/styles/connections, framing and objects. CSV strings receive formula neutralization. No IP addresses or client fingerprint are persisted in analytics. Provider state omits user identity. The live site also loads Google Analytics through Google Tag Manager, without advertising features and never inside Discord; the page's CSP allows those hosts, and [Google Analytics](GOOGLE-ANALYTICS.md) lists everything it is sent.
 
 ### Reports, the Jev log and Jagged files
 

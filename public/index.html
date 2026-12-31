@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script src="/site-tags.js"></script>
   <meta name="color-scheme" content="light"><meta name="theme-color" content="#F386A1"><meta name="description" content="Two boards. One race. Play SafeSweep against Jev with inspectable decisions and detailed replay analytics.">
   <title>SafeSweep · jevplay.games</title>
   <meta property="og:type" content="website">
@@ -104,7 +105,7 @@
           <h3>Race outcomes</h3><p>A mine ends that board, not automatically the race. The other player must still clear their board. Two clears in the same 100-millisecond finish interval are a draw. Two exploded boards, or neither board clearing by 15 minutes, are a draw. Resignation or 30 seconds disconnected from a started server match is a loss. Ready matches expire after two minutes.</p>
           <h3>Jev and local play</h3><p>Jev receives visible board facts and bounded candidate actions, never hidden mines. The solver handles proofs and exact arithmetic; Jev supplies structured candidate judgments. Difficulty changes reasoning depth, not hidden information. Without a TypeSafe key, the opponent is explicitly a local heuristic. Offline practice is entirely browser-local and never ranked.</p>
           <h3>Trust and rankings</h3><p>Server games keep seeds, mine layouts, official time, and outcomes on the server. Discord identifies the player; a verified slash-command launch establishes server and channel context. Ranked matches require Discord, configured Jev, verified replay, and no fallback or material scheduling miss. Clear-win rate is wins divided by all eligible matches, including draws. A loss or draw breaks the win streak.</p>
-          <h3>Analytics and privacy</h3><p>The report records accepted commands, progress, timing, deduction coverage, flag precision and recall, action yield, board structure, 3BV, lead changes, heatmaps, provider reliability, token usage, and calibration where forecasts exist. It does not record keystrokes outside the game, device fingerprints, or mouse trails. Raw operational logs omit credentials and IP addresses. Post-game truth-derived metrics never appear in an active match.</p>
+          <h3>Analytics and privacy</h3><p>The report records accepted commands, progress, timing, deduction coverage, flag precision and recall, action yield, board structure, 3BV, lead changes, heatmaps, provider reliability, token usage, and calibration where forecasts exist. It does not record keystrokes outside the game, device fingerprints, or mouse trails. Raw operational logs omit credentials and IP addresses. Post-game truth-derived metrics never appear in an active match. Google Analytics counts visits, games, reports, exports and sign-ins, without advertising features. It is not sent names, Discord or match IDs, or moves. Nothing from Google loads inside Discord.</p>
           <p class="integrity-note">A legal replay proves rule consistency, not unaided human play. Board randomness is not a guarantee of equal puzzle difficulty. “Uncertain” means unresolved by the bounded solver, not proof that guessing was logically unavoidable.</p>
         </div>
       </section>

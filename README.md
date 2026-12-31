@@ -192,7 +192,7 @@ This runs inside the Cloudflare Workers Free plan (10 ms CPU per request, 100 k 
 
 Hidden-information and replay controls prevent straightforward score/state forgery. They do not prove that the human used no external assistance, prevent a trusted host operator from altering its own data, or constitute an independent security/accessibility certification. Real-provider smoke testing and a production load/security review remain deployment gates.
 
-No external fonts, artwork, proprietary SDKs, credentials, runtime database, or third-party source bundles are fetched at runtime; the Inter and VT323 fonts are self-hosted under the SIL Open Font License (`public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`), and third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+No external fonts, artwork, proprietary SDKs, credentials, runtime database, or third-party source bundles are fetched at runtime, except that the live site loads Google Tag Manager and Google Analytics ([what is sent](docs/GOOGLE-ANALYTICS.md)); the Inter and VT323 fonts are self-hosted under the SIL Open Font License (`public/brand/OFL.txt`, `public/brand/OFL-VT323.txt`), and third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing
 
